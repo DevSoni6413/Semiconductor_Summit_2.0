@@ -870,7 +870,7 @@ const RegisterForm = () => {
                                     <Info size={18} />
                                     <p>
                                         <strong>Test environment.</strong> The slider opens a <strong>fake Razorpay</strong> page (no real money).
-                                        &quot;Pay&quot; there with the same email or phone as this form, then copy the Payment ID and upload the PDF receipt it gives you.
+                                        &quot;Pay&quot; there with the same email (personal or university) or phone as this form, then copy the Payment ID and upload the PDF receipt it gives you.
                                         It also lists ready-made payments that must be rejected, to try each loophole.
                                     </p>
                                 </div>
@@ -901,7 +901,7 @@ const RegisterForm = () => {
                                 <h3>📋 Payment Steps</h3>
                                 <ol>
                                     <li>Click <strong>"Pay ₹{REGISTRATION_FEE}"</strong> below to open the Razorpay page.</li>
-                                    <li>On that page, use <strong>the same email or phone number as in this form</strong>. Your payment is checked against your details, so a payment made by someone else won&apos;t be accepted.</li>
+                                    <li>On that page, use <strong>the same personal email, university email or phone number as in this form</strong>. Your payment is checked against your details, so a payment made by someone else won&apos;t be accepted.</li>
                                     <li>Complete payment via UPI, debit/credit card, or net banking.</li>
                                     <li>You will receive a <strong>PDF receipt</strong> by email.</li>
                                     <li>Note the <strong>Payment ID</strong> (starts with <code>pay_</code>).</li>

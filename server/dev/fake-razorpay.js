@@ -80,7 +80,7 @@ const checkoutPage = () => page('Test payment', `
 <div class="card">
   <span class="tag">TEST ONLY: fake Razorpay, no real money</span>
   <h1>Pay the registration fee</h1>
-  <p class="muted">Use the same email or phone number you will register with, like on the real Razorpay page.</p>
+  <p class="muted">Use the same email (personal or university) or phone number you will register with, like on the real Razorpay page.</p>
   <form method="post" action="/pay">
     <label>Name<input name="name" required></label>
     <label>Email<input name="email" type="email" required></label>

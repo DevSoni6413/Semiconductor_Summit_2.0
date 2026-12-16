@@ -98,7 +98,7 @@ Payments are checked with Razorpay itself, so a participant can only register wi
 
 1. Open **http://localhost:5173/register** (registration is open only here) and fill it in.
 2. On the payment step, slide to pay. The fake Razorpay page opens. "Pay" with the
-   **same email or phone number as in the form**.
+   **same email (personal or university) or phone number as in the form**.
 3. Copy the Payment ID it shows and download its PDF receipt.
 4. Enter the Payment ID, upload the receipt, submit. You get a registration ID and a
    password: sign in with them.
@@ -107,7 +107,7 @@ Payments are checked with Razorpay itself, so a participant can only register wi
 
 | Try this | Result |
 |----------|--------|
-| Pay on the fake page with a *different* email and phone, then register | Rejected: someone else's payment |
+| Pay on the fake page with an email and phone that match none of the form's (personal email, university email, phone), then register | Rejected: someone else's payment |
 | Register a second person with a Payment ID that was already used | Rejected: already used |
 | A made-up Payment ID, e.g. `pay_MadeUp12345678` | Rejected: not found |
 | `pay_TESTFRIEND0001` | Rejected: someone else's payment |

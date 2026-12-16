@@ -257,7 +257,7 @@ app.post('/api/register', registerLimiter, uploadReceipt.single('pdfReceipt'), a
             return res.status(503).json({ error: PAYMENT_MESSAGES.UNAVAILABLE, code: 'UNAVAILABLE' });
         }
         const notBefore = process.env.PAYMENTS_NOT_BEFORE ? new Date(process.env.PAYMENTS_NOT_BEFORE) : null;
-        const verdict = checkPayment(payment, { email, phone }, {
+        const verdict = checkPayment(payment, { email, universityEmail, phone }, {
             feeRupees: parseInt(process.env.REGISTRATION_FEE) || 299,
             notBefore: notBefore && !Number.isNaN(notBefore.getTime()) ? notBefore : null,
         });

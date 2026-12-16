@@ -44,6 +44,12 @@ describe('a genuine payment', () => {
         expect(checkPayment(genuine({ email: '' }), { ...me, phone: '+91 98765 43210' }, options).ok).toBe(true);
     });
 
+    test('is accepted when paid with the university email (and another phone)', () => {
+        const meWithUni = { ...me, universityEmail: '22ec045@charusat.edu.in' };
+        const paid = genuine({ email: '22EC045@charusat.edu.in', contact: '+919000000001' });
+        expect(checkPayment(paid, meWithUni, options).ok).toBe(true);
+    });
+
     test('a payment above the fee is fine', () => {
         expect(checkPayment(genuine({ amount: 50000 }), me, options).ok).toBe(true);
     });
@@ -53,6 +59,17 @@ describe('loopholes that must be rejected', () => {
     test('someone else’s receipt: a friend’s payment', () => {
         const friends = genuine({ email: 'friend@gmail.com', contact: '+919123456789' });
         expect(checkPayment(friends, me, options).code).toBe('NOT_YOUR_PAYMENT');
+    });
+
+    test('a friend’s payment is still rejected when the form has a university email', () => {
+        const meWithUni = { ...me, universityEmail: '22ec045@charusat.edu.in' };
+        const friends = genuine({ email: '22ec099@charusat.edu.in', contact: '+919123456789' });
+        expect(checkPayment(friends, meWithUni, options).code).toBe('NOT_YOUR_PAYMENT');
+    });
+
+    test('an empty university email never matches a payment with no email', () => {
+        const meNoUni = { ...me, universityEmail: '' };
+        expect(checkPayment(genuine({ email: '', contact: '+919123456789' }), meNoUni, options).code).toBe('NOT_YOUR_PAYMENT');
     });
 
     test('a payment with no payer details at all', () => {

@@ -71,7 +71,7 @@ router.post('/razorpay', express.raw({ type: 'application/json' }), async (req, 
 
             // Same rules as registration: full fee, not refunded, paid by this person,
             // and not already used by someone else
-            const verdict = checkPayment(payment, { email: user.email, phone: user.phone }, {
+            const verdict = checkPayment(payment, { email: user.email, universityEmail: user.universityEmail, phone: user.phone }, {
                 feeRupees: parseInt(process.env.REGISTRATION_FEE) || 299,
             });
             const usedElsewhere = await User.exists({ razorpayPaymentId: paymentId, _id: { $ne: user._id } });

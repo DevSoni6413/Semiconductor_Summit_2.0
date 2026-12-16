@@ -43,6 +43,8 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Audiowide&display=swap"
     rel="stylesheet">
   <title>Semiconductor Summit 2.0</title>
+  <!-- Which summit edition this page belongs to: 2.0 keeps its original colours (see src/styles/edition-2.css) -->
+  <script>document.documentElement.dataset.edition = /^\/summit-3(\/|$)/.test(location.pathname) ? '3.0' : '2.0'</script>
 </head>
 
 <body>

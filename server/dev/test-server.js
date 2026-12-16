@@ -10,6 +10,7 @@
  */
 const http = require('http');
 const { MongoMemoryServer } = require('mongodb-memory-server');
+const { startFakeRazorpay } = require('./fake-razorpay');
 
 // One-click sign-in for the local site: http://localhost:5173/__test/login-as/<who>
 const LOGIN_AS = {
@@ -72,9 +73,17 @@ const start = async () => {
         EMAIL_DRY_RUN: 'true',
         REGISTRATION_FEE: '299',
         FRONTEND_URL: 'http://localhost:5173',
+        // Payments are checked against a fake Razorpay (server/dev/fake-razorpay.js)
+        RAZORPAY_API_BASE: 'http://127.0.0.1:3003',
+        RAZORPAY_KEY_ID: 'rzp_test_local',
+        RAZORPAY_KEY_SECRET: 'local-test-secret',
+        RAZORPAY_WEBHOOK_SECRET: 'local-webhook-secret',
+        PAYMENTS_NOT_BEFORE: '2026-01-01',
         CORS_ORIGIN: 'http://localhost:5173',
     };
     Object.assign(process.env, testEnv);
+
+    startFakeRazorpay({ port: 3003, keyId: testEnv.RAZORPAY_KEY_ID, keySecret: testEnv.RAZORPAY_KEY_SECRET });
 
     // Start the real server
     require('../index.js');
@@ -115,6 +124,7 @@ const start = async () => {
         console.log('             To keep accounts between restarts, use  npm run test-env:keep');
     }
     console.log('   Site:     http://localhost:5173');
+    console.log('   Payments: fake Razorpay at http://localhost:3003/pay (no real money)');
     console.log('   Accounts: see TESTING.md (faculty, coordinator, participant)');
     console.log('   Emails:   saved to server/dev/outbox/ instead of being sent');
     console.log('   Open a dashboard already signed in (in another terminal, from the project folder):');

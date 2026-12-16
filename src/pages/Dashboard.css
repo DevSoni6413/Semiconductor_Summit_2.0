@@ -1520,15 +1520,15 @@
     border-radius: 50%;
     object-fit: cover;
     object-position: center 20%;
-    border: 2px solid rgba(246, 207, 78, 0.6);
-    box-shadow: 0 0 0 4px rgba(246, 207, 78, 0.12), 0 6px 18px rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(var(--rgb-gold), 0.6);
+    box-shadow: 0 0 0 4px rgba(var(--rgb-gold), 0.12), 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 .header-photo--initials {
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #FBE38A, #D9A21B);
-    color: #0B2318;
+    background: linear-gradient(135deg, var(--c-gold-light), var(--c-gold-deep));
+    color: var(--c-ink-2);
     font-weight: 700;
     font-size: 1.1rem;
 }

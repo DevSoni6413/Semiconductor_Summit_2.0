@@ -13,6 +13,33 @@
 }
 
 :root {
+  /* Named colours used across the styles. These are Summit 3.0's (the default);
+     Summit 2.0 swaps them for its original palette in styles/edition-2.css */
+  --c-cream: #F4EFE4;
+  --c-offwhite: #F7F4ED;
+  --c-gold: #F6CF4E;
+  --c-gold-light: #FBE38A;
+  --c-gold-deep: #D9A21B;
+  --c-beige: #D8B774;
+  --c-beige-light: #E2CEAA;
+  --c-ink: #061A12;
+  --c-ink-2: #0B2318;
+  --c-mint: #6DC49E;
+  --rgb-cream: 244, 239, 228;
+  --rgb-offwhite: 247, 244, 237;
+  --rgb-gold: 246, 207, 78;
+  --rgb-beige: 216, 183, 116;
+  --rgb-panel: 9, 32, 23;
+  --rgb-panel-2: 11, 42, 30;
+  --rgb-panel-3: 12, 40, 29;
+  --rgb-bg: 6, 26, 18;
+  --rgb-bg-deep: 4, 18, 12;
+  --rgb-glow: 24, 91, 64;
+  --rgb-deep: 17, 64, 45;
+  --rgb-emerald: 33, 122, 86;
+  --rgb-emerald-2: 58, 161, 118;
+  --rgb-mint: 109, 196, 158;
+
   /* Bottle Green & Emerald Surface Scale (Priority 1) */
   --emerald-950: #04120C;
   --emerald-900: #061A12;
@@ -204,8 +231,8 @@ body::before {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(90deg, rgba(247, 244, 237, 0.022) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(247, 244, 237, 0.022) 1px, transparent 1px);
+    linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.022) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(var(--rgb-offwhite), 0.022) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 90% 75% at 50% 35%, black 20%, transparent 90%);
   -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 35%, black 20%, transparent 90%);
@@ -219,8 +246,8 @@ body::after {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 75% 45% at 50% -5%, rgba(24, 91, 64, 0.38) 0%, transparent 70%),
-    radial-gradient(circle at 85% 85%, rgba(17, 64, 45, 0.25) 0%, transparent 45%);
+    radial-gradient(ellipse 75% 45% at 50% -5%, rgba(var(--rgb-glow), 0.38) 0%, transparent 70%),
+    radial-gradient(circle at 85% 85%, rgba(var(--rgb-deep), 0.25) 0%, transparent 45%);
   pointer-events: none;
   z-index: 0;
 }
@@ -282,12 +309,12 @@ a {
 
 /* Selection */
 ::selection {
-  background: rgba(216, 183, 116, 0.28);
+  background: rgba(var(--rgb-beige), 0.28);
   color: var(--text-primary);
 }
 
 ::-moz-selection {
-  background: rgba(216, 183, 116, 0.28);
+  background: rgba(var(--rgb-beige), 0.28);
   color: var(--text-primary);
 }
 
@@ -354,13 +381,13 @@ a {
 .btn-primary {
   background: var(--surface-cream);
   color: var(--text-on-cream);
-  border-color: rgba(247, 244, 237, 0.2);
+  border-color: rgba(var(--rgb-offwhite), 0.2);
   box-shadow: 0 1px 2px rgba(2, 12, 8, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 /* Secondary Button: Deep Emerald Glass with Hairline Border */
 .btn-secondary {
-  background: rgba(11, 42, 30, 0.65);
+  background: rgba(var(--rgb-panel-2), 0.65);
   color: var(--text-primary);
   border: 1px solid var(--border-default);
   box-shadow: var(--shadow-inset-top);
@@ -378,7 +405,7 @@ a {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  background: rgba(11, 42, 30, 0.6);
+  background: rgba(var(--rgb-panel-2), 0.6);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
 }
@@ -398,22 +425,22 @@ a {
   .btn-primary:hover {
     background: var(--surface-cream-hover);
     color: var(--text-on-cream);
-    box-shadow: 0 8px 24px rgba(2, 12, 8, 0.4), 0 0 0 1px rgba(216, 183, 116, 0.4);
+    box-shadow: 0 8px 24px rgba(2, 12, 8, 0.4), 0 0 0 1px rgba(var(--rgb-beige), 0.4);
   }
 
   .btn-secondary:hover {
-    background: rgba(17, 64, 45, 0.85);
+    background: rgba(var(--rgb-deep), 0.85);
     border-color: var(--border-strong);
     color: var(--text-primary);
   }
 
   .btn-ghost:hover {
     color: var(--text-primary);
-    background: rgba(247, 244, 237, 0.06);
+    background: rgba(var(--rgb-offwhite), 0.06);
   }
 
   .btn-icon:hover {
-    background: rgba(17, 64, 45, 0.8);
+    background: rgba(var(--rgb-deep), 0.8);
     border-color: var(--border-default);
     color: var(--text-primary);
   }
@@ -470,7 +497,7 @@ a {
 .input:focus {
   outline: none;
   border-color: var(--beige-300);
-  box-shadow: 0 0 0 3px rgba(216, 183, 116, 0.14);
+  box-shadow: 0 0 0 3px rgba(var(--rgb-beige), 0.14);
   background: var(--bg-elevated);
 }
 
@@ -497,8 +524,8 @@ a {
   align-items: center;
   gap: 0.375rem;
   padding: 0.35rem 0.75rem;
-  background: rgba(33, 122, 86, 0.16);
-  border: 1px solid rgba(109, 196, 158, 0.25);
+  background: rgba(var(--rgb-emerald), 0.16);
+  border: 1px solid rgba(var(--rgb-mint), 0.25);
   border-radius: var(--radius-full);
   font-size: 0.72rem;
   font-weight: 600;
@@ -514,14 +541,14 @@ a {
 }
 
 .badge-warning {
-  background: rgba(216, 183, 116, 0.12);
-  border-color: rgba(216, 183, 116, 0.3);
+  background: rgba(var(--rgb-beige), 0.12);
+  border-color: rgba(var(--rgb-beige), 0.3);
   color: var(--beige-200);
 }
 
 .badge-success {
-  background: rgba(58, 161, 118, 0.16);
-  border-color: rgba(109, 196, 158, 0.32);
+  background: rgba(var(--rgb-emerald-2), 0.16);
+  border-color: rgba(var(--rgb-mint), 0.32);
   color: var(--emerald-200);
 }
 
@@ -602,7 +629,7 @@ a {
 }
 
 .text-glow {
-  text-shadow: 0 2px 20px rgba(216, 183, 116, 0.2);
+  text-shadow: 0 2px 20px rgba(var(--rgb-beige), 0.2);
 }
 
 .glow-effect {
@@ -797,8 +824,8 @@ a {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(247, 244, 237, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(247, 244, 237, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(var(--rgb-offwhite), 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.03) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
   -webkit-mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
@@ -817,7 +844,7 @@ a {
   transform: translateX(-50%);
   width: 680px;
   height: 440px;
-  background: radial-gradient(ellipse, rgba(24, 91, 64, 0.36) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--rgb-glow), 0.36) 0%, transparent 70%);
 }
 
 .hero-glow-2 {
@@ -825,7 +852,7 @@ a {
   right: 8%;
   width: 440px;
   height: 380px;
-  background: radial-gradient(ellipse, rgba(216, 183, 116, 0.06) 0%, transparent 72%);
+  background: radial-gradient(ellipse, rgba(var(--rgb-beige), 0.06) 0%, transparent 72%);
 }
 
 /* ===================================
@@ -899,6 +926,6 @@ select {
 }
 
 select option {
-    background-color: #0B2318;
-    color: #F4EFE4;
+    background-color: var(--c-ink-2);
+    color: var(--c-cream);
 }

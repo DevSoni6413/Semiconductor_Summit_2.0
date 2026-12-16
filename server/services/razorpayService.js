@@ -1,0 +1,31 @@
+/**
+ * Looks up a payment with Razorpay's Payments API, using the summit's own keys.
+ * Razorpay is the source of truth for whether a payment really happened:
+ * receipts (PDFs, screenshots) can be edited or belong to someone else.
+ *
+ * Needs RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (Razorpay Dashboard > Settings > API Keys).
+ * RAZORPAY_API_BASE is only set by the local test environment (a fake Razorpay).
+ */
+
+const apiBase = () => (process.env.RAZORPAY_API_BASE || 'https://api.razorpay.com').replace(/\/$/, '');
+
+const isConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+
+/**
+ * The payment entity for this ID, or null when our Razorpay account has no such payment
+ * (made-up ID, or a payment made to someone else's account).
+ * Throws when Razorpay can't be reached, so the caller can ask the participant to retry.
+ */
+const fetchPayment = async (paymentId) => {
+    const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
+    const res = await fetch(`${apiBase()}/v1/payments/${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Basic ${auth}` },
+        signal: AbortSignal.timeout(10000),
+    });
+    // Razorpay answers 400 "The id provided does not exist" for unknown payment IDs
+    if (res.status === 400 || res.status === 404) return null;
+    if (!res.ok) throw new Error(`Razorpay API responded ${res.status}`);
+    return res.json();
+};
+
+module.exports = { isConfigured, fetchPayment };

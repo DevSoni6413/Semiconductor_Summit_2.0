@@ -6,6 +6,7 @@ import ParticleField from '../components/ParticleField';
 import { scrollToTarget } from '../lib/lenis';
 import CircularGallery from '../components/reactbits/CircularGallery';
 import './Gallery.css';
+import { editionColor } from '../lib/edition'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 // size: 'feature' (2×2), 'wide' (2×1), 'tall' (1×2, portrait shots); default 1×1
@@ -175,7 +176,7 @@ const Gallery = () => {
 
             <div className="gallery-container">
                 {GALLERY_DAYS.map((day, dayIdx) => (
-                    <section key={day.id} id={day.id} className="gallery-day" style={{ '--day-color': day.color }}>
+                    <section key={day.id} id={day.id} className="gallery-day" style={{ '--day-color': editionColor(day.color) }}>
                         <header className="gallery-day-header">
                             <div className="gallery-day-meta">
                                 <span className="gallery-day-label">{day.label}</span>
@@ -201,7 +202,7 @@ const Gallery = () => {
                                 items={DAY_ITEMS[dayIdx]}
                                 bend={0}
                                 wave={0}
-                                textColor="#F4EFE4"
+                                textColor={editionColor('#F4EFE4')}
                                 font="600 26px Outfit"
                                 itemAspect={1.3}
                                 gap={0.22}

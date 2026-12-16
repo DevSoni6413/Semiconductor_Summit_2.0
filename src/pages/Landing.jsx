@@ -68,7 +68,7 @@ const Landing = () => {
                 <div className="container hero-content">
                     <div className="hero-university-logo hero-animate hero-animate-delay-0" style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.5rem', marginTop: '1rem' }}>
                         <img
-                            src="/images/Logo/charusat-banner-2026.png"
+                            src="/images/Logo/Charusat logo.png"
                             alt="CHARUSAT"
                             style={{ height: '80px', width: 'auto', objectFit: 'contain' }}
                         />

@@ -178,7 +178,7 @@ const About = ({ edition = '2.0' }) => {
                             <div className="hosted-card">
                                 <div className="hosted-logo-box">
                                     <img
-                                        src="/images/logos/vtpatel-ec-logo.png"
+                                        src={is3 ? '/images/logos/vtpatel-ec-logo.png' : '/images/logos/vtpatel-logo.jpg'}
                                         alt="V. T. Patel Dept. of EC Engineering"
                                         className="hosted-logo-img"
                                         onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }}
@@ -210,7 +210,7 @@ const About = ({ edition = '2.0' }) => {
                             <div className="hosted-card">
                                 <div className="hosted-logo-box">
                                     <img
-                                        src="/images/logos/chipxplorer-logo.png"
+                                        src={is3 ? '/images/logos/chipxplorer-logo.png' : '/images/logos/chipxplorer-logo-2026.png'}
                                         alt="ChipXplorer VLSI Club"
                                         className="hosted-logo-img"
                                         onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }}

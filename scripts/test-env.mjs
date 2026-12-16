@@ -134,7 +134,7 @@ if (alreadyRunning && await portInUse(5173)) {
     process.exit(0);
 }
 
-for (const port of [5173, 3001, 3002]) {
+for (const port of [5173, 3001, 3002, 3003]) {
     if (await portInUse(port)) {
         console.error(`
 [test-env] The test site is already running (port ${port} is in use).
@@ -178,6 +178,7 @@ const site = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host',
         VITE_API_URL: 'http://localhost:3001/api',
         VITE_REGISTRATION_OPEN: 'true',
         VITE_TEST_MODE: 'true',
+        VITE_PAYMENT_LINK: 'http://localhost:3003/pay',
     },
 });
 

@@ -70,3 +70,22 @@ export const useEdition = () => {
         page: basePath(pathname),
     };
 };
+
+/*
+ * Colours written in code (charts, tags, canvas drawings) follow the edition too:
+ * on 2.0 pages each colour of the newer palette becomes its original 2.0 green.
+ * Hex in, hex out, so code that appends an alpha (`${color}18`) keeps working.
+ */
+const ORIGINAL_2_0 = {
+    '#D8B774': '#22C55E', // champagne gold  -> green
+    '#C9A24E': '#10B981', // deep gold       -> emerald
+    '#F6CF4E': '#22C55E', // daffodil gold   -> green
+    '#E2CEAA': '#6EE7B7', // light beige     -> mint
+    '#6DC49E': '#34D399', // soft emerald    -> emerald
+    '#F4EFE4': '#FFFFFF', // cream           -> white
+    '#A6DFC4': '#A7F3D0', // pale emerald    -> mint
+    '#8FD3B5': '#4ADE80', // sea green       -> green
+};
+
+export const editionColor = (color, editionId = typeof window === 'undefined' ? '3.0' : editionFromPath(window.location.pathname)) =>
+    (editionId === '2.0' && typeof color === 'string' && ORIGINAL_2_0[color.toUpperCase()]) || color;

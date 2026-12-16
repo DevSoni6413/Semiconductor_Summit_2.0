@@ -36,7 +36,7 @@ const Footer = () => {
                     <div className="footer-brand">
                         <Link to={edition.to('/')} className="footer-logo">
                             <SummitLogo edition={edition.id} variant="footer" />
-                            <img src="/images/Logo/charusat-banner-2026.png" alt="CHARUSAT, CSPIT and V.T. Patel Department of EC" className="footer-logo-charusat" />
+                            <img src={edition.is3 ? '/images/Logo/charusat-banner-2026.png' : '/images/Logo/Charusat logo.png'} alt="CHARUSAT, CSPIT and V.T. Patel Department of EC" className="footer-logo-charusat" />
                         </Link>
                         <p className="footer-description">
                             {edition.is3

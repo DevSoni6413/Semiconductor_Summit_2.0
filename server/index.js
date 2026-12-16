@@ -22,6 +22,8 @@ const Event = require('./models/Event');
 // Services
 const { generatePassword, sendCredentialsEmail, verifyEmailTransporter } = require('./services/emailService');
 const { authenticate, authorize } = require('./middleware/auth');
+const razorpay = require('./services/razorpayService');
+const { checkPayment, MESSAGES: PAYMENT_MESSAGES } = require('./services/paymentCheck');
 
 // Route files
 const authRoutes = require('./routes/authRoutes');
@@ -180,7 +182,18 @@ const uploadReceipt = multer({
     }
 });
 
-app.post('/api/register', uploadReceipt.single('pdfReceipt'), async (req, res) => {
+// At most 10 failed registration attempts per 15 minutes from one address:
+// stops anyone from guessing payment IDs or hammering the Razorpay check
+const registerLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    skipSuccessfulRequests: true,
+    message: { error: 'Too many registration attempts. Please wait 15 minutes and try again.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+app.post('/api/register', registerLimiter, uploadReceipt.single('pdfReceipt'), async (req, res) => {
     // ── REGISTRATION CLOSED ──────────────────────────────────
     // Closed on the live server. Only the local test environment (npm run test-env)
     // sets REGISTRATION_OPEN=true so the full flow can be tried against a test database.
@@ -192,6 +205,8 @@ app.post('/api/register', uploadReceipt.single('pdfReceipt'), async (req, res) =
         const { name, email, phone, college, department, selectedEvents, paymentAmount, paymentId,
             studentId, universityEmail, yearOfStudy, eventChoices, gender } = req.body;
         const pdfFile = req.file;
+        // Rejected registrations don't keep their uploaded receipt
+        const removeUpload = () => { if (pdfFile?.path) { try { fs.unlinkSync(pdfFile.path); } catch (_) { } } };
 
         if (!name || !email || !phone) {
             return res.status(400).json({ error: 'Name, email, and phone are required' });
@@ -213,12 +228,43 @@ app.post('/api/register', uploadReceipt.single('pdfReceipt'), async (req, res) =
 
         const existingUser = await User.findOne({ email: email.toLowerCase() });
         if (existingUser) {
+            removeUpload();
             return res.status(400).json({ error: 'Email already registered. If you have already submitted, please wait for payment confirmation.' });
         }
 
         const existingPayment = await User.findOne({ razorpayPaymentId: normalizedPaymentId });
         if (existingPayment) {
-            return res.status(400).json({ error: 'This Payment ID has already been used. Please contact support if you believe this is an error.' });
+            removeUpload();
+            logger.warn('Registration rejected: payment already used', { paymentId: normalizedPaymentId });
+            return res.status(400).json({ error: PAYMENT_MESSAGES.ALREADY_USED, code: 'ALREADY_USED' });
+        }
+
+        // ── Verify the payment with Razorpay itself ──────────────
+        // Receipts can be edited or belong to someone else; Razorpay can't be fooled.
+        // The payment must exist in the summit's account, be captured and not refunded,
+        // cover the fee, be recent, and have been paid with this person's email or phone.
+        if (!razorpay.isConfigured()) {
+            logger.error('Registration attempted but RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set');
+            removeUpload();
+            return res.status(503).json({ error: PAYMENT_MESSAGES.NOT_CONFIGURED, code: 'NOT_CONFIGURED' });
+        }
+        let payment;
+        try {
+            payment = await razorpay.fetchPayment(normalizedPaymentId);
+        } catch (lookupError) {
+            logger.error('Razorpay payment lookup failed', { error: lookupError.message, paymentId: normalizedPaymentId });
+            removeUpload();
+            return res.status(503).json({ error: PAYMENT_MESSAGES.UNAVAILABLE, code: 'UNAVAILABLE' });
+        }
+        const notBefore = process.env.PAYMENTS_NOT_BEFORE ? new Date(process.env.PAYMENTS_NOT_BEFORE) : null;
+        const verdict = checkPayment(payment, { email, phone }, {
+            feeRupees: parseInt(process.env.REGISTRATION_FEE) || 299,
+            notBefore: notBefore && !Number.isNaN(notBefore.getTime()) ? notBefore : null,
+        });
+        if (!verdict.ok) {
+            logger.warn('Registration rejected: payment check failed', { code: verdict.code, paymentId: normalizedPaymentId });
+            removeUpload();
+            return res.status(400).json({ error: verdict.message, code: verdict.code });
         }
 
         // Extract text from PDF and verify payment ID — skipped for image uploads
@@ -293,9 +339,13 @@ app.post('/api/register', uploadReceipt.single('pdfReceipt'), async (req, res) =
                 (typeof selectedEvents === 'string' ? JSON.parse(selectedEvents) : []),
             verificationStatus: 'approved',
             paymentStatus: 'completed',
-            paymentAmount: parseInt(process.env.REGISTRATION_FEE) || 299,
+            paymentAmount: payment.amount / 100,
             role: 'participant',
             razorpayPaymentId: normalizedPaymentId,
+            // Who actually paid, as recorded by Razorpay (for faculty to see)
+            razorpayPayerEmail: payment.email || '',
+            razorpayPayerContact: payment.contact || '',
+            paidAt: payment.created_at ? new Date(payment.created_at * 1000) : undefined,
             paymentScreenshot: `/uploads/receipts/${pdfFile.filename}`,
             password: password,
             verifiedAt: new Date()
@@ -380,11 +430,20 @@ app.post('/api/register', uploadReceipt.single('pdfReceipt'), async (req, res) =
             }
         });
     } catch (error) {
-        logger.error('Registration error:', error);
         // Fix #6 — Clean up any uploaded file so disk stays clean on failure
         if (req.file && req.file.path) {
             try { fs.unlinkSync(req.file.path); } catch (_) { }
         }
+        // Two submissions with the same payment (or email) at the same moment:
+        // the database's unique indexes let only the first one through
+        if (error.code === 11000) {
+            const field = Object.keys(error.keyPattern || {})[0];
+            logger.warn('Registration rejected: duplicate ' + field);
+            return res.status(400).json(field === 'razorpayPaymentId'
+                ? { error: PAYMENT_MESSAGES.ALREADY_USED, code: 'ALREADY_USED' }
+                : { error: 'Email already registered.' });
+        }
+        logger.error('Registration error:', error);
         res.status(500).json({ error: 'Registration failed. Please try again.' });
     }
 });

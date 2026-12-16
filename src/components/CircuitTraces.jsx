@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './CircuitTraces.css';
+import { useLocation } from 'react-router-dom';
+import { editionColor, editionFromPath } from '../lib/edition';
 
 /*
  * PCB-style wiring behind every page, in three patterns on three depth layers:
@@ -212,12 +214,12 @@ const usePageSize = () => {
 
 const PULSE = 34;
 
-const Layer = ({ drawing, W, height, layerRef, id }) => (
+const Layer = ({ drawing, W, height, layerRef, id, ed }) => (
     <div className={`circuit-layer circuit-layer--${id}`} ref={layerRef}>
         <svg width={W} height={height} viewBox={`0 0 ${W} ${height}`}>
             <g className="circuit-traces-lines">
-                {drawing.rails.map((r, i) => <path key={`r${i}`} d={r.d} stroke={r.color} />)}
-                {drawing.traces.map((t, i) => <path key={i} d={t.d} stroke={t.color} />)}
+                {drawing.rails.map((r, i) => <path key={`r${i}`} d={r.d} stroke={editionColor(r.color, ed)} />)}
+                {drawing.traces.map((t, i) => <path key={i} d={t.d} stroke={editionColor(t.color, ed)} />)}
             </g>
             {drawing.chips.map((c, i) => (
                 <g key={i} className="circuit-chip">
@@ -239,7 +241,7 @@ const Layer = ({ drawing, W, height, layerRef, id }) => (
                         cx={v.x}
                         cy={v.y}
                         r="3"
-                        stroke={v.color}
+                        stroke={editionColor(v.color, ed)}
                         className={v.live ? 'is-live' : undefined}
                         style={v.live ? { animationDuration: `${v.duration}s`, animationDelay: `${v.delay}s` } : undefined}
                     />
@@ -280,6 +282,7 @@ const Layer = ({ drawing, W, height, layerRef, id }) => (
 );
 
 const CircuitTraces = () => {
+    const ed = editionFromPath(useLocation().pathname);
     const { W, H, page } = usePageSize();
     const layerRefs = useRef([]);
     const reduce = useMemo(() => prefersReducedMotion(), []);
@@ -318,6 +321,7 @@ const CircuitTraces = () => {
         <div className="circuit-traces" aria-hidden="true">
             {layers.map((layer, i) => (
                 <Layer
+                    ed={ed}
                     key={layer.id}
                     id={layer.id}
                     drawing={layer.drawing}

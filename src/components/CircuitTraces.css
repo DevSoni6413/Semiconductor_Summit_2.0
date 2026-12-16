@@ -49,14 +49,14 @@
 
 /* Chip footprint at the centre of each fan-out */
 .circuit-chip rect {
-    fill: rgba(6, 26, 18, 0.9);
-    stroke: #D8B774;
+    fill: rgba(var(--rgb-bg), 0.9);
+    stroke: var(--c-beige);
     stroke-width: 1.2;
     opacity: 0.42;
 }
 
 .circuit-chip .circuit-chip-die {
-    fill: #D8B774;
+    fill: var(--c-beige);
     stroke: none;
     opacity: 0.16;
 }
@@ -82,7 +82,7 @@
 /* A wider, faint copy under each pulse gives it a soft gold glow
    without an expensive blur filter */
 .circuit-pulse-glow {
-    stroke: #D8B774;
+    stroke: var(--c-beige);
     stroke-width: 6;
     opacity: 0.14;
 }
@@ -105,7 +105,7 @@
 }
 
 .circuit-stream-glow {
-    stroke: #D8B774;
+    stroke: var(--c-beige);
     stroke-width: 6;
     opacity: 0.12;
 }

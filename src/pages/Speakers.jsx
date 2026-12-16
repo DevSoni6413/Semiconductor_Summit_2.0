@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import SpeakerCard from '../components/SpeakerCard';
 import './Speakers.css';
+import { editionColor } from '../lib/edition'
 
 const Speakers = () => {
     return (
@@ -39,7 +40,7 @@ const Speakers = () => {
                     {/* Industry Sharks */}
                     <section className="speaker-reveal-section">
                         <div className="reveal-header">
-                            <div className="reveal-icon-wrap" style={{ background: 'rgba(216, 183, 116, 0.1)', borderColor: 'rgba(216, 183, 116, 0.25)', color: '#D8B774' }}>
+                            <div className="reveal-icon-wrap" style={{ background: 'rgba(var(--rgb-beige), 0.1)', borderColor: 'rgba(var(--rgb-beige), 0.25)', color: '#D8B774' }}>
                                 <Target size={28} />
                             </div>
                             <div>
@@ -70,7 +71,7 @@ const Speakers = () => {
                     {/* Panel Discussion */}
                     <section className="speaker-reveal-section">
                         <div className="reveal-header">
-                            <div className="reveal-icon-wrap" style={{ background: 'rgba(58, 161, 118, 0.12)', borderColor: 'rgba(109, 196, 158, 0.25)', color: '#6DC49E' }}>
+                            <div className="reveal-icon-wrap" style={{ background: 'rgba(var(--rgb-emerald-2), 0.12)', borderColor: 'rgba(var(--rgb-mint), 0.25)', color: '#6DC49E' }}>
                                 <Mic size={28} />
                             </div>
                             <div>
@@ -81,7 +82,7 @@ const Speakers = () => {
 
                         <div className="reveal-card">
                             <div className="reveal-card-glow" />
-                            <div className="reveal-badge" style={{ background: 'rgba(58, 161, 118, 0.1)', borderColor: 'rgba(109, 196, 158, 0.24)', color: '#A6DFC4' }}>
+                            <div className="reveal-badge" style={{ background: 'rgba(var(--rgb-emerald-2), 0.1)', borderColor: 'rgba(var(--rgb-mint), 0.24)', color: '#A6DFC4' }}>
                                 <Users size={16} />
                                 <span>Panel Lineup</span>
                             </div>
@@ -105,7 +106,7 @@ const Speakers = () => {
                     {/* ─── Expert Insights: Alumni Keynote ──────────────────────────── */}
                     <section className="speaker-reveal-section expert-keynote-section">
                         <div className="reveal-header">
-                            <div className="reveal-icon-wrap" style={{ background: 'rgba(216, 183, 116, 0.1)', borderColor: 'rgba(216, 183, 116, 0.25)', color: '#D8B774' }}>
+                            <div className="reveal-icon-wrap" style={{ background: 'rgba(var(--rgb-beige), 0.1)', borderColor: 'rgba(var(--rgb-beige), 0.25)', color: '#D8B774' }}>
                                 <GraduationCap size={28} />
                             </div>
                             <div>
@@ -161,9 +162,9 @@ const Speakers = () => {
                             </div>
 
                             {/* Keynote Resources CTA */}
-                            <div className="keynote-outline" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '2.25rem 2rem', background: 'rgba(216, 183, 116, 0.05)', borderRadius: '16px', marginTop: '1.5rem', border: '1px solid rgba(216, 183, 116, 0.2)' }}>
-                                <div style={{ background: 'rgba(216, 183, 116, 0.1)', padding: '0.9rem', borderRadius: '50%', marginBottom: '1rem', border: '1px solid rgba(216, 183, 116, 0.24)' }}>
-                                    <PlayCircle size={30} color="#D8B774" />
+                            <div className="keynote-outline" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '2.25rem 2rem', background: 'rgba(var(--rgb-beige), 0.05)', borderRadius: '16px', marginTop: '1.5rem', border: '1px solid rgba(var(--rgb-beige), 0.2)' }}>
+                                <div style={{ background: 'rgba(var(--rgb-beige), 0.1)', padding: '0.9rem', borderRadius: '50%', marginBottom: '1rem', border: '1px solid rgba(var(--rgb-beige), 0.24)' }}>
+                                    <PlayCircle size={30} color={editionColor('#D8B774')} />
                                 </div>
                                 <h4 className="keynote-title" style={{ marginBottom: '0.5rem', fontSize: '1.15rem' }}>
                                     Semiconductors in the AI Era: From Moore's Law Limits to the Full Industry Value Chain
@@ -200,7 +201,7 @@ const Speakers = () => {
                     {/* Workshop Leaders */}
                     <section className="speaker-reveal-section">
                         <div className="reveal-header">
-                            <div className="reveal-icon-wrap" style={{ background: 'rgba(58, 161, 118, 0.12)', borderColor: 'rgba(109, 196, 158, 0.25)', color: '#6DC49E' }}>
+                            <div className="reveal-icon-wrap" style={{ background: 'rgba(var(--rgb-emerald-2), 0.12)', borderColor: 'rgba(var(--rgb-mint), 0.25)', color: '#6DC49E' }}>
                                 <Zap size={28} />
                             </div>
                             <div>
@@ -211,7 +212,7 @@ const Speakers = () => {
 
                         <div className="reveal-card">
                             <div className="reveal-card-glow" />
-                            <div className="reveal-badge" style={{ background: 'rgba(58, 161, 118, 0.1)', borderColor: 'rgba(109, 196, 158, 0.24)', color: '#A6DFC4' }}>
+                            <div className="reveal-badge" style={{ background: 'rgba(var(--rgb-emerald-2), 0.1)', borderColor: 'rgba(var(--rgb-mint), 0.24)', color: '#A6DFC4' }}>
                                 <Building2 size={16} />
                                 <span>Industry Experts</span>
                             </div>

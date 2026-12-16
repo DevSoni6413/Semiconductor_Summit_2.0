@@ -29,7 +29,7 @@
     letter-spacing: 0.02em;
     display: flex;
     align-items: center;
-    -webkit-text-stroke: 0.04em #3AA176;
+    -webkit-text-stroke: 0.04em var(--emerald-400);
     paint-order: stroke fill;
     text-shadow: none;
 }
@@ -40,8 +40,8 @@
     justify-content: center;
     width: 0.72em;
     height: 0.88em;
-    background: rgba(33, 122, 86, 0.14);
-    border: 0.04em solid #3AA176;
+    background: rgba(var(--rgb-emerald), 0.14);
+    border: 0.04em solid var(--emerald-400);
     border-radius: 0.1em;
     margin: 0 0.02em;
     position: relative;
@@ -56,11 +56,11 @@
     justify-content: center;
     font-size: 0.6em;
     font-weight: 900;
-    color: #F7F4ED;
-    -webkit-text-stroke: 0.02em #3AA176;
+    color: var(--c-offwhite);
+    -webkit-text-stroke: 0.02em var(--emerald-400);
     background-image:
-        linear-gradient(rgba(58, 161, 118, 0.35) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(58, 161, 118, 0.35) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-emerald-2), 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-emerald-2), 0.35) 1px, transparent 1px);
     background-size: 4px 4px;
 }
 
@@ -77,7 +77,7 @@
 .logo-bar {
     flex: 1;
     height: 0.16em;
-    background: #185B40;
+    background: var(--emerald-600);
 }
 
 .logo-bar-left {
@@ -93,11 +93,11 @@
     z-index: 1;
     font-size: 0.44em;
     font-weight: 700;
-    color: #F7F4ED;
+    color: var(--c-offwhite);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     padding: 0.15em 0.5em;
-    background: #185B40;
+    background: var(--emerald-600);
     white-space: nowrap;
 }
 
@@ -107,35 +107,35 @@
 }
 
 .semicon-logo.hero .logo-main-text {
-    -webkit-text-stroke: 0.035em #F7F4ED;
+    -webkit-text-stroke: 0.035em var(--c-offwhite);
 }
 
 .semicon-logo.hero .logo-chip-container {
-    border-color: #D8B774;
-    background: rgba(216, 183, 116, 0.08);
+    border-color: var(--c-beige);
+    background: rgba(var(--rgb-beige), 0.08);
 }
 
 .semicon-logo.hero .logo-chip-inner {
-    color: #D8B774;
-    -webkit-text-stroke: 0.02em #D8B774;
+    color: var(--c-beige);
+    -webkit-text-stroke: 0.02em var(--c-beige);
     background-image:
-        linear-gradient(rgba(216, 183, 116, 0.25) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(216, 183, 116, 0.25) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-beige), 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-beige), 0.25) 1px, transparent 1px);
     background-size: 5px 5px;
 }
 
 .semicon-logo.hero .logo-sub-text {
-    background: linear-gradient(135deg, #11402D, #185B40);
+    background: linear-gradient(135deg, #11402D, var(--emerald-600));
     color: #F3EAD8;
     padding: 0.18em 0.6em;
 }
 
 .semicon-logo.hero .logo-bar {
-    background: linear-gradient(90deg, transparent, #D8B774);
+    background: linear-gradient(90deg, transparent, var(--c-beige));
 }
 
 .semicon-logo.hero .logo-bar-right {
-    background: linear-gradient(90deg, #D8B774, transparent);
+    background: linear-gradient(90deg, var(--c-beige), transparent);
 }
 
 /* NAVBAR VARIANT */
@@ -148,7 +148,7 @@
 
 .semicon-logo.navbar .logo-main-text {
     font-size: 1em;
-    -webkit-text-stroke: 0.035em #F7F4ED;
+    -webkit-text-stroke: 0.035em var(--c-offwhite);
     color: transparent;
 }
 
@@ -156,19 +156,19 @@
     width: 0.68em;
     height: 0.84em;
     border-width: 0.04em;
-    border-color: #D8B774;
+    border-color: var(--c-beige);
     border-radius: 0.08em;
     margin: 0 0.02em;
-    background: rgba(216, 183, 116, 0.08);
+    background: rgba(var(--rgb-beige), 0.08);
 }
 
 .semicon-logo.navbar .logo-chip-inner {
     font-size: 0.55em;
-    color: #D8B774;
-    -webkit-text-stroke: 0.02em #D8B774;
+    color: var(--c-beige);
+    -webkit-text-stroke: 0.02em var(--c-beige);
     background-image:
-        linear-gradient(rgba(216, 183, 116, 0.3) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(216, 183, 116, 0.3) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-beige), 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-beige), 0.3) 1px, transparent 1px);
     background-size: 3px 3px;
 }
 
@@ -186,9 +186,9 @@
 .semicon-logo.navbar .logo-sub-text {
     font-size: 0.38em;
     letter-spacing: 0.04em;
-    background: #F4EFE4;
+    background: var(--c-cream);
     padding: 0.12em 0.4em;
     border-radius: 0.1em;
-    color: #061A12;
+    color: var(--c-ink);
     font-weight: 800;
 }

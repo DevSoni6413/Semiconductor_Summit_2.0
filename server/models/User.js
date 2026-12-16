@@ -132,6 +132,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true
     },
+    // Who paid, as recorded by Razorpay when the payment was verified at registration
+    razorpayPayerEmail: { type: String, trim: true, lowercase: true },
+    razorpayPayerContact: { type: String, trim: true },
+    paidAt: { type: Date },
     // Legacy manual payment fields (deprecated - keeping for backward compatibility)
     transactionId: {
         type: String,

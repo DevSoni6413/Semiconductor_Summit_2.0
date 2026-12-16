@@ -7,7 +7,7 @@ import {
     Copy, Check as CheckIcon
 } from 'lucide-react';
 import api from '../services/api';
-import { useEdition } from '../lib/edition';
+import { editionColor, useEdition } from '../lib/edition';
 import SlideCommit from '../components/reactbits/SlideCommit';
 import ParticleField from '../components/ParticleField';
 import './Register.css';
@@ -20,7 +20,8 @@ const TEST_MODE = import.meta.env.VITE_TEST_MODE === 'true';
 const isRegistrationOpen = (edition) => REGISTRATION_OPEN && (edition.is3 || TEST_MODE);
 
 const REGISTRATION_FEE = 299;
-const PAYMENT_LINK = 'https://rzp.io/rzp/NsZUsMqO';
+// The test environment points this at a fake Razorpay (no real money); live uses the real page
+const PAYMENT_LINK = import.meta.env.VITE_PAYMENT_LINK || 'https://rzp.io/rzp/NsZUsMqO';
 
 // Slide-to-pay opens the Razorpay page in a new tab (the slide is the user gesture)
 const openPaymentPage = () => {
@@ -868,8 +869,9 @@ const RegisterForm = () => {
                                 <div className="test-mode-note" role="note">
                                     <Info size={18} />
                                     <p>
-                                        <strong>Test environment.</strong> The slider opens the real Razorpay page so you can see it: don&apos;t pay there.
-                                        Then enter any made-up ID such as <code>pay_TEST001</code> (each ID works once) and upload any screenshot image.
+                                        <strong>Test environment.</strong> The slider opens a <strong>fake Razorpay</strong> page (no real money).
+                                        &quot;Pay&quot; there with the same email or phone as this form, then copy the Payment ID and upload the PDF receipt it gives you.
+                                        It also lists ready-made payments that must be rejected, to try each loophole.
                                     </p>
                                 </div>
                             )}
@@ -899,6 +901,7 @@ const RegisterForm = () => {
                                 <h3>📋 Payment Steps</h3>
                                 <ol>
                                     <li>Click <strong>"Pay ₹{REGISTRATION_FEE}"</strong> below to open the Razorpay page.</li>
+                                    <li>On that page, use <strong>the same email or phone number as in this form</strong>. Your payment is checked against your details, so a payment made by someone else won&apos;t be accepted.</li>
                                     <li>Complete payment via UPI, debit/credit card, or net banking.</li>
                                     <li>You will receive a <strong>PDF receipt</strong> by email.</li>
                                     <li>Note the <strong>Payment ID</strong> (starts with <code>pay_</code>).</li>
@@ -913,8 +916,8 @@ const RegisterForm = () => {
                                     errorLabel="Could not open payment"
                                     onConfirm={openPaymentPage}
                                     trackColor="#0B2E20"
-                                    handleColor="#F4EFE4"
-                                    successColor="#6DC49E"
+                                    handleColor={editionColor('#F4EFE4')}
+                                    successColor={editionColor('#6DC49E')}
                                     width={300}
                                     height={58}
                                     radius={29}

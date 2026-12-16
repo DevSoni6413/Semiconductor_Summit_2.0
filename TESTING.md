@@ -90,17 +90,53 @@ Each browser keeps one sign-in at a time, so opening another dashboard replaces 
 previous one. To see two side by side, open the second in a private window by pasting
 its address there.
 
-## Trying a registration
+## Trying a registration (and the payment checks)
 
-1. Open **http://localhost:5173/register** (registration is open only here).
-2. Fill in the form with made-up details.
-3. On the payment step, the slider opens the **real Razorpay page**, so you can see it.
-   **Don't pay there.**
-4. Enter any made-up payment ID that starts with `pay_`, e.g. `pay_TEST001`
-   (each ID works only once), and upload **any screenshot image** as the receipt.
-5. You'll get a registration ID (SS26-003, SS26-004, …) and a password on screen.
-   Log in with them to see that participant's dashboard and profile.
-6. Log in as faculty or coordinator to see the new registration in their dashboards.
+Payments are checked with Razorpay itself, so a participant can only register with
+**their own** successful payment. The test environment has a **fake Razorpay** for this
+(no real money): http://localhost:3003/pay
+
+1. Open **http://localhost:5173/register** (registration is open only here) and fill it in.
+2. On the payment step, slide to pay. The fake Razorpay page opens. "Pay" with the
+   **same email or phone number as in the form**.
+3. Copy the Payment ID it shows and download its PDF receipt.
+4. Enter the Payment ID, upload the receipt, submit. You get a registration ID and a
+   password: sign in with them.
+
+**Try the loopholes** (each must be rejected with a clear message):
+
+| Try this | Result |
+|----------|--------|
+| Pay on the fake page with a *different* email and phone, then register | Rejected: someone else's payment |
+| Register a second person with a Payment ID that was already used | Rejected: already used |
+| A made-up Payment ID, e.g. `pay_MadeUp12345678` | Rejected: not found |
+| `pay_TESTFRIEND0001` | Rejected: someone else's payment |
+| `pay_TESTFAILED0001` | Rejected: payment not completed |
+| `pay_TESTREFUND0001` | Rejected: refunded |
+| `pay_TESTONERUPEE1` | Rejected: less than the fee |
+| `pay_TESTOLD2025001` | Rejected: made before registration opened |
+| `pay_TESTUSD0000001` | Rejected: not in rupees |
+
+After 10 failed attempts in 15 minutes, registration is blocked for that computer.
+Restarting the test environment resets this.
+
+The rules themselves have automated tests: `cd server` then
+`npx jest tests/paymentCheck.test.js`.
+
+## Payment checks on the live server
+
+Before opening registration for real, set these on the server (Render > Environment):
+
+| Setting | Value |
+|---------|-------|
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay Dashboard > Settings > API Keys (live keys) |
+| `RAZORPAY_WEBHOOK_SECRET` | the secret set on the Razorpay webhook |
+| `REGISTRATION_FEE` | the fee in rupees, e.g. `299` |
+| `PAYMENTS_NOT_BEFORE` | the date registration opens, e.g. `2027-01-01` (older payments are refused) |
+| `REGISTRATION_OPEN` | `true` only while registration is open |
+
+Without the Razorpay keys, registration refuses everyone (it never accepts unchecked
+payments). Without the webhook secret, the Razorpay webhook is ignored.
 
 ## Emails
 

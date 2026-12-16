@@ -10,6 +10,7 @@ import {
     Filter, CircuitBoard, BookOpen, AlertCircle, ChevronRight, Images
 } from 'lucide-react';
 import './Events.css';
+import { editionColor } from '../lib/edition'
 
 const CATEGORIES = [
     {
@@ -349,7 +350,7 @@ const EventModal = ({ event, onClose }) => {
     };
 
     const category = CATEGORIES.find(c => c.id === event.categoryId);
-    const catColor = category?.color || '#D8B774';
+    const catColor = editionColor(category?.color || '#D8B774');
 
     return (
         <div className="ev-modal-overlay" onClick={onClose} data-lenis-prevent>
@@ -411,8 +412,8 @@ const EventModal = ({ event, onClose }) => {
                     {/* Deadline(s) */}
                     {(event.deadline || event.deadlines) && (
                         <div className="ev-modal-extras ev-modal-deadline">
-                            <h4><AlertCircle size={15} style={{ marginRight: 6, verticalAlign: 'middle', color: '#D8B774' }} />
-                                <span style={{ color: '#D8B774' }}>Deadline{event.deadlines ? 's' : ''}</span>
+                            <h4><AlertCircle size={15} style={{ marginRight: 6, verticalAlign: 'middle', color: editionColor('#D8B774') }} />
+                                <span style={{ color: editionColor('#D8B774') }}>Deadline{event.deadlines ? 's' : ''}</span>
                             </h4>
                             {event.deadline && <p className="ev-deadline-single">{event.deadline}</p>}
                             {event.deadlines && (

@@ -9,8 +9,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(ellipse at 50% 40%, rgba(24, 91, 64, 0.35) 0%, #061A12 70%);
-    background-color: #061A12;
+    background: radial-gradient(ellipse at 50% 40%, rgba(var(--rgb-glow), 0.35) 0%, var(--c-ink) 70%);
+    background-color: var(--c-ink);
     overflow: hidden;
     transition: transform 0.55s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -24,8 +24,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(247, 244, 237, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(247, 244, 237, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-offwhite), 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.03) 1px, transparent 1px);
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
@@ -42,7 +42,7 @@
 .electron-line {
     position: absolute;
     height: 1px;
-    background: linear-gradient(90deg, transparent, #D8B774, transparent);
+    background: linear-gradient(90deg, transparent, var(--c-beige), transparent);
     animation: electron-move 3.4s linear infinite;
 }
 
@@ -60,10 +60,10 @@
     position: absolute;
     top: 2rem;
     left: 2rem;
-    border: 1px solid rgba(247, 244, 237, 0.12);
+    border: 1px solid rgba(var(--rgb-offwhite), 0.12);
     padding: 0.75rem 1.15rem;
     border-radius: 12px;
-    background: rgba(9, 32, 23, 0.75);
+    background: rgba(var(--rgb-panel), 0.75);
     backdrop-filter: blur(12px);
     opacity: 0;
     transform: translateX(-16px);
@@ -94,9 +94,9 @@
     position: absolute;
     bottom: 1.5rem;
     right: 1.5rem;
-    border: 1px solid rgba(247, 244, 237, 0.12);
+    border: 1px solid rgba(var(--rgb-offwhite), 0.12);
     border-radius: 12px;
-    background: rgba(9, 32, 23, 0.75);
+    background: rgba(var(--rgb-panel), 0.75);
     backdrop-filter: blur(12px);
     padding: 0.85rem 1.1rem;
     width: 224px;
@@ -130,7 +130,7 @@
 
 .event-divider {
     height: 1px;
-    background: rgba(247, 244, 237, 0.1);
+    background: rgba(var(--rgb-offwhite), 0.1);
     margin: 0.6rem 0;
 }
 
@@ -167,10 +167,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid rgba(216, 183, 116, 0.55);
+    border: 1.5px solid rgba(var(--rgb-beige), 0.55);
     border-radius: 14px;
-    background: #082117;
-    box-shadow: 0 12px 32px rgba(2, 12, 8, 0.6), inset 0 1px 0 rgba(247, 244, 237, 0.08);
+    background: var(--emerald-850);
+    box-shadow: 0 12px 32px rgba(2, 12, 8, 0.6), inset 0 1px 0 rgba(var(--rgb-offwhite), 0.08);
     z-index: 2;
 }
 
@@ -186,14 +186,14 @@
 .chip-ring {
     position: absolute;
     inset: 10px;
-    border: 1px solid rgba(247, 244, 237, 0.12);
+    border: 1px solid rgba(var(--rgb-offwhite), 0.12);
     border-radius: 18px;
 }
 
 .chip-ring-2 {
     inset: 0;
     border-radius: 22px;
-    border-color: rgba(216, 183, 116, 0.12);
+    border-color: rgba(var(--rgb-beige), 0.12);
 }
 
 /* Chip pins - horizontal rows */
@@ -217,7 +217,7 @@
 .chip-pins-row .chip-pin {
     width: 3px;
     height: 16px;
-    background: rgba(216, 183, 116, 0.45);
+    background: rgba(var(--rgb-beige), 0.45);
     border-radius: 1px;
     animation: pin-glow 0.7s ease-in-out infinite alternate;
 }
@@ -244,17 +244,17 @@
 .chip-pins-col .chip-pin {
     width: 16px;
     height: 3px;
-    background: rgba(216, 183, 116, 0.45);
+    background: rgba(var(--rgb-beige), 0.45);
     border-radius: 1px;
     animation: pin-glow 0.7s ease-in-out infinite alternate;
 }
 
 @keyframes pin-glow {
     from {
-        background: rgba(109, 196, 158, 0.25);
+        background: rgba(var(--rgb-mint), 0.25);
     }
     to {
-        background: #D8B774;
+        background: var(--c-beige);
     }
 }
 
@@ -284,14 +284,14 @@
 .loader-progress {
     width: 240px;
     height: 3px;
-    background: rgba(247, 244, 237, 0.1);
+    background: rgba(var(--rgb-offwhite), 0.1);
     border-radius: 2px;
     overflow: hidden;
 }
 
 .loader-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #3AA176, #D8B774);
+    background: linear-gradient(90deg, var(--emerald-400), var(--c-beige));
     border-radius: 2px;
     transform-origin: left;
     transition: transform 0.08s ease-out;

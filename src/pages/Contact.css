@@ -64,7 +64,7 @@
     display: flex;
     gap: 1rem;
     padding: 1.35rem;
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-subtle);
@@ -123,7 +123,7 @@
 /* Office Hours */
 .office-hours {
     padding: 1.35rem;
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
 }
@@ -146,7 +146,7 @@
 
 /* Contact Form Section */
 .contact-form-section {
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
     padding: 2.25rem;
@@ -207,7 +207,7 @@
 .form-group textarea:focus {
     outline: none;
     border-color: var(--beige-300);
-    box-shadow: 0 0 0 3px rgba(216, 183, 116, 0.14);
+    box-shadow: 0 0 0 3px rgba(var(--rgb-beige), 0.14);
     background: var(--bg-elevated);
 }
 
@@ -219,8 +219,8 @@
 .success-message {
     text-align: center;
     padding: 3rem 2rem;
-    background: rgba(33, 122, 86, 0.12);
-    border: 1px solid rgba(109, 196, 158, 0.28);
+    background: rgba(var(--rgb-emerald), 0.12);
+    border: 1px solid rgba(var(--rgb-mint), 0.28);
     border-radius: 16px;
 }
 
@@ -264,7 +264,7 @@
     display: grid;
     grid-template-columns: 1fr 1.85fr;
     gap: 2rem;
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-subtle);
@@ -321,7 +321,7 @@
 .contact-cta {
     text-align: center;
     padding: 3rem 2rem;
-    background: rgba(9, 32, 23, 0.85);
+    background: rgba(var(--rgb-panel), 0.85);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
     box-shadow: var(--shadow-inset-top), var(--shadow-md);

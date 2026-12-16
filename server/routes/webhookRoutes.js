@@ -3,6 +3,7 @@ const router = express.Router();
 const crypto = require('crypto');
 const User = require('../models/User');
 const { generatePassword, sendCredentialsEmail } = require('../services/emailService');
+const { checkPayment } = require('../services/paymentCheck');
 
 /**
  * Razorpay Webhook Handler
@@ -13,28 +14,27 @@ const { generatePassword, sendCredentialsEmail } = require('../services/emailSer
  */
 router.post('/razorpay', express.raw({ type: 'application/json' }), async (req, res) => {
     try {
-        // Parse the webhook payload
-        const payload = JSON.parse(req.body.toString());
-
-        console.log('📥 Razorpay webhook received:', payload.event);
-
-        // Verify webhook signature for security (if secret is configured)
+        // Only Razorpay can send this: without a configured secret and a valid
+        // signature anyone could post a fake "payment received" and get an account.
         const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-        if (webhookSecret) {
-            const signature = req.headers['x-razorpay-signature'];
-            const expectedSignature = crypto
-                .createHmac('sha256', webhookSecret)
-                .update(req.body.toString())
-                .digest('hex');
-
-            if (signature !== expectedSignature) {
-                console.error('❌ Invalid webhook signature');
-                return res.status(400).json({ error: 'Invalid signature' });
-            }
+        if (!webhookSecret) {
+            console.error('❌ Razorpay webhook received but RAZORPAY_WEBHOOK_SECRET is not set: ignored');
+            return res.status(503).json({ error: 'Webhook not configured' });
+        }
+        const signature = String(req.headers['x-razorpay-signature'] || '');
+        const expectedSignature = crypto.createHmac('sha256', webhookSecret).update(req.body).digest('hex');
+        const valid = signature.length === expectedSignature.length &&
+            crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
+        if (!valid) {
+            console.error('❌ Invalid webhook signature');
+            return res.status(400).json({ error: 'Invalid signature' });
         }
 
-        // Handle payment.captured event
-        if (payload.event === 'payment.captured' || payload.event === 'payment.authorized') {
+        const payload = JSON.parse(req.body.toString());
+        console.log('📥 Razorpay webhook received:', payload.event);
+
+        // Only completed payments approve anyone (an "authorized" payment may never be captured)
+        if (payload.event === 'payment.captured') {
             const payment = payload.payload.payment.entity;
 
             const paymentId = payment.id;
@@ -67,6 +67,17 @@ router.post('/razorpay', express.raw({ type: 'application/json' }), async (req, 
             if (user.razorpayPaymentId === paymentId) {
                 console.log(`⚠️ Payment ${paymentId} already processed for user ${user.email}`);
                 return res.status(200).json({ received: true, message: 'Already processed' });
+            }
+
+            // Same rules as registration: full fee, not refunded, paid by this person,
+            // and not already used by someone else
+            const verdict = checkPayment(payment, { email: user.email, phone: user.phone }, {
+                feeRupees: parseInt(process.env.REGISTRATION_FEE) || 299,
+            });
+            const usedElsewhere = await User.exists({ razorpayPaymentId: paymentId, _id: { $ne: user._id } });
+            if (!verdict.ok || usedElsewhere) {
+                console.warn(`⚠️ Payment ${paymentId} not accepted for ${user.email}: ${usedElsewhere ? 'ALREADY_USED' : verdict.code}`);
+                return res.status(200).json({ received: true, message: 'Payment not accepted' });
             }
 
             // Auto-approve user

@@ -9,6 +9,7 @@ import GooeyTabs from '../components/GooeyTabs';
 import ParticleField from '../components/ParticleField';
 import './Schedule.css';
 import { EVENT_IMAGES, ICON_MAP, EVENTS_DATA, FULL_SCHEDULE, EVENTS_MAP, DAYS } from '../data/scheduleData';
+import { editionColor } from '../lib/edition'
 
 // Lets a clickable timeline row work from the keyboard (Enter / Space) like a button
 const clickableProps = (onActivate) => ({
@@ -107,7 +108,7 @@ const EventModal = ({ event, onClose }) => {
                         >
                             <img src={posterSrc} alt={event.name} />
                             <div className="ev-modal-poster-fade" />
-                            <span className="ev-modal-category" style={{ background: event.color }}>
+                            <span className="ev-modal-category" style={{ background: editionColor(event.color) }}>
                                 {event.category}
                             </span>
                             <div className="ev-modal-poster-zoom">
@@ -121,7 +122,7 @@ const EventModal = ({ event, onClose }) => {
                     <div className="ev-modal-body">
                         {/* Header */}
                         <div className="ev-modal-header">
-                            <div className="ev-modal-day-badge" style={{ borderColor: event.color, color: event.color }}>
+                            <div className="ev-modal-day-badge" style={{ borderColor: editionColor(event.color), color: editionColor(event.color) }}>
                                 {event.day} · {event.date} ({event.weekday})
                             </div>
                             {event.tagline && <p className="ev-modal-tagline">"{event.tagline}"</p>}
@@ -295,7 +296,7 @@ const CeremonyModal = ({ item, onClose }) => {
                     <X size={22} />
                 </button>
                 <div className="ev-modal-body">
-                    <div className="ceremony-modal-icon" style={{ borderColor: item.color, color: item.color }}>
+                    <div className="ceremony-modal-icon" style={{ borderColor: editionColor(item.color), color: editionColor(item.color) }}>
                         <IconComp size={36} />
                     </div>
                     <h2 className="ev-modal-title" style={{ textAlign: 'center', marginBottom: '0.75rem' }}>
@@ -398,7 +399,7 @@ const Schedule = () => {
                         return (
                             <div key={day.id} className="schedule-day">
                                 {/* Day header */}
-                                <div className="schedule-day-header" style={{ '--day-color': day.color }}>
+                                <div className="schedule-day-header" style={{ '--day-color': editionColor(day.color) }}>
                                     <div className="schedule-day-badge">
                                         <Calendar size={18} />
                                         <span className="schedule-day-label">{day.label}</span>
@@ -419,7 +420,7 @@ const Schedule = () => {
                                                 <div
                                                     key={`break-${idx}`}
                                                     className="schedule-item schedule-break"
-                                                    style={{ '--item-color': item.color, animationDelay: `${idx * 0.06}s` }}
+                                                    style={{ '--item-color': editionColor(item.color), animationDelay: `${idx * 0.06}s` }}
                                                 >
                                                     <div className="schedule-time">
                                                         <span className="schedule-time-text">{item.time}</span>
@@ -446,7 +447,7 @@ const Schedule = () => {
                                                     className="schedule-item schedule-ceremony"
                                                     {...clickableProps(() => setSelectedCeremony(item))}
                                                     aria-label={`${item.title}, ${item.time}. View details`}
-                                                    style={{ '--item-color': item.color, animationDelay: `${idx * 0.06}s` }}
+                                                    style={{ '--item-color': editionColor(item.color), animationDelay: `${idx * 0.06}s` }}
                                                 >
                                                     <div className="schedule-time">
                                                         <span className="schedule-time-text">{item.time}</span>
@@ -458,7 +459,7 @@ const Schedule = () => {
                                                         {idx < scheduleItems.length - 1 && <div className="schedule-line" />}
                                                     </div>
                                                     <div className="schedule-content">
-                                                        <span className="schedule-category" style={{ background: `${item.color}15`, color: item.color, borderColor: `${item.color}30` }}>
+                                                        <span className="schedule-category" style={{ background: `${editionColor(item.color)}15`, color: editionColor(item.color), borderColor: `${editionColor(item.color)}30` }}>
                                                             Ceremony
                                                         </span>
                                                         <h3 className="schedule-event-name">{item.title}</h3>
@@ -488,7 +489,7 @@ const Schedule = () => {
                                                 className="schedule-item"
                                                 {...clickableProps(() => setSelectedEvent(event))}
                                                 aria-label={`${event.name}, ${event.time}. View details`}
-                                                style={{ '--item-color': event.color, animationDelay: `${idx * 0.06}s` }}
+                                                style={{ '--item-color': editionColor(event.color), animationDelay: `${idx * 0.06}s` }}
                                             >
                                                 {/* Time column */}
                                                 <div className="schedule-time">

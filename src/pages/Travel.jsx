@@ -8,6 +8,7 @@ import {
 import Footer from '../components/Footer';
 import ParticleField from '../components/ParticleField';
 import './Travel.css';
+import { editionColor } from '../lib/edition'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 
@@ -227,7 +228,7 @@ const Travel = ({ edition = '2.0' }) => {
                 {/* ── RAILWAY STATIONS ── */}
                 <section className="travel-section">
                     <div className="travel-section-header">
-                        <div className="travel-section-icon" style={{ background: 'rgba(58,161,118,0.12)', borderColor: 'rgba(109,196,158,0.25)', color: '#6DC49E' }}>
+                        <div className="travel-section-icon" style={{ background: 'rgba(var(--rgb-emerald-2),0.12)', borderColor: 'rgba(var(--rgb-mint),0.25)', color: '#6DC49E' }}>
                             <Train size={24} />
                         </div>
                         <div>
@@ -244,7 +245,7 @@ const Travel = ({ edition = '2.0' }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="station-card"
-                                style={{ '--accent': stn.color }}
+                                style={{ '--accent': editionColor(stn.color) }}
                             >
                                 <div className="station-icon">
                                     <Train size={20} />
@@ -266,7 +267,7 @@ const Travel = ({ edition = '2.0' }) => {
                 {/* ── ACCOMMODATION ── */}
                 <section className="travel-section">
                     <div className="travel-section-header">
-                        <div className="travel-section-icon" style={{ background: 'rgba(216,183,116,0.1)', borderColor: 'rgba(216,183,116,0.25)', color: '#D8B774' }}>
+                        <div className="travel-section-icon" style={{ background: 'rgba(var(--rgb-beige),0.1)', borderColor: 'rgba(var(--rgb-beige),0.25)', color: '#D8B774' }}>
                             <Hotel size={24} />
                         </div>
                         <div>
@@ -277,11 +278,11 @@ const Travel = ({ edition = '2.0' }) => {
 
                     <div className="accom-grid">
                         {ACCOMMODATION.map((place) => (
-                            <div key={place.id} className="accom-card" style={{ '--accent': place.color }}>
+                            <div key={place.id} className="accom-card" style={{ '--accent': editionColor(place.color) }}>
                                 <div className="accom-card-glow" />
                                 <div className="accom-header">
                                     <div>
-                                        <span className="accom-tag" style={{ color: place.color, background: `${place.color}18`, borderColor: `${place.color}30` }}>
+                                        <span className="accom-tag" style={{ color: editionColor(place.color), background: `${editionColor(place.color)}18`, borderColor: `${editionColor(place.color)}30` }}>
                                             {place.tag}
                                         </span>
                                         <h3>{place.name}</h3>
@@ -298,7 +299,7 @@ const Travel = ({ edition = '2.0' }) => {
                                                     <span className="price-note">{p.note}</span>
                                                 </div>
                                                 <div className="price-right">
-                                                    <span className="price-value" style={{ color: place.color }}>{p.price}</span>
+                                                    <span className="price-value" style={{ color: editionColor(place.color) }}>{p.price}</span>
                                                 </div>
                                             </div>
                                         ))}
@@ -316,7 +317,7 @@ const Travel = ({ edition = '2.0' }) => {
                                     <span>{place.note}</span>
                                 </div>
 
-                                <a href={place.mapUrl} target="_blank" rel="noopener noreferrer" className="accom-map-btn" style={{ color: place.color, borderColor: `${place.color}40` }}>
+                                <a href={place.mapUrl} target="_blank" rel="noopener noreferrer" className="accom-map-btn" style={{ color: editionColor(place.color), borderColor: `${editionColor(place.color)}40` }}>
                                     <MapPin size={15} />
                                     View on Map
                                     <ExternalLink size={13} />
@@ -329,7 +330,7 @@ const Travel = ({ edition = '2.0' }) => {
                 {/* ── TRANSPORTATION ── */}
                 <section className="travel-section">
                     <div className="travel-section-header">
-                        <div className="travel-section-icon" style={{ background: 'rgba(58,161,118,0.12)', borderColor: 'rgba(109,196,158,0.25)', color: '#6DC49E' }}>
+                        <div className="travel-section-icon" style={{ background: 'rgba(var(--rgb-emerald-2),0.12)', borderColor: 'rgba(var(--rgb-mint),0.25)', color: '#6DC49E' }}>
                             <Bus size={24} />
                         </div>
                         <div>
@@ -343,7 +344,7 @@ const Travel = ({ edition = '2.0' }) => {
                             <div
                                 key={idx}
                                 className={`transport-item ${openCity === idx ? 'open' : ''}`}
-                                style={{ '--accent': entry.color }}
+                                style={{ '--accent': editionColor(entry.color) }}
                             >
                                 <button
                                     type="button"

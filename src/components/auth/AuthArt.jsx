@@ -1,3 +1,4 @@
+import { useEdition } from '../../lib/edition'
 /*
  * Illustration for the sign-in / sign-up pages: a glowing chip on a circuit
  * board, with gold pulses running along its traces into via pads.
@@ -27,22 +28,45 @@ const STARS = [
 
 const PINS = [0, 1, 2, 3, 4, 5, 6];
 
-const AuthArt = () => (
+// Chip colours per edition: 3.0 a gold chip; 2.0 its original black chip with green pins
+const PALETTES = {
+    '3.0': {
+        glow: ['#D8B774', '#3AA176', '#061A12'],
+        pins: ['#F6E3AE', '#D8B774', '#A8842C'],
+        body: ['#F6E3AE', '#D8B774', '#A8842C'],
+        die: ['#123322', '#061A12'],
+    },
+    '2.0': {
+        glow: ['#22C55E', '#10B981', '#030706'],
+        pins: ['#4ADE80', '#22C55E', '#15803D'],
+        body: ['#1A2420', '#0A0F0D', '#030706'],
+        die: ['#0D1F17', '#030706'],
+    },
+}
+
+const AuthArt = () => {
+    const c = PALETTES[useEdition().id] || PALETTES['3.0']
+    return (
     <svg className="auth-art" viewBox="0 0 600 720" preserveAspectRatio="xMidYMid slice">
         <defs>
             <radialGradient id="auth-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stopColor="#D8B774" stopOpacity="0.34" />
-                <stop offset="0.45" stopColor="#3AA176" stopOpacity="0.12" />
-                <stop offset="1" stopColor="#061A12" stopOpacity="0" />
+                <stop offset="0" stopColor={c.glow[0]} stopOpacity="0.34" />
+                <stop offset="0.45" stopColor={c.glow[1]} stopOpacity="0.12" />
+                <stop offset="1" stopColor={c.glow[2]} stopOpacity="0" />
             </radialGradient>
             <linearGradient id="auth-chip" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#F6E3AE" />
-                <stop offset="0.5" stopColor="#D8B774" />
-                <stop offset="1" stopColor="#A8842C" />
+                <stop offset="0" stopColor={c.pins[0]} />
+                <stop offset="0.5" stopColor={c.pins[1]} />
+                <stop offset="1" stopColor={c.pins[2]} />
+            </linearGradient>
+            <linearGradient id="auth-body" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor={c.body[0]} />
+                <stop offset="0.5" stopColor={c.body[1]} />
+                <stop offset="1" stopColor={c.body[2]} />
             </linearGradient>
             <linearGradient id="auth-die" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#123322" />
-                <stop offset="1" stopColor="#061A12" />
+                <stop offset="0" stopColor={c.die[0]} />
+                <stop offset="1" stopColor={c.die[1]} />
             </linearGradient>
         </defs>
 
@@ -90,6 +114,7 @@ const AuthArt = () => (
             <text x="330" y="384" textAnchor="middle" className="auth-chip-sub">VLSI · EC</text>
         </g>
     </svg>
-);
+    )
+};
 
 export default AuthArt;

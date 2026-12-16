@@ -77,8 +77,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(247, 244, 237, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(247, 244, 237, 0.02) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-offwhite), 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.02) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
     -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
@@ -98,7 +98,7 @@
     transform: translate(-50%, -50%);
     width: 560px;
     height: 360px;
-    background: rgba(24, 91, 64, 0.22);
+    background: rgba(var(--rgb-glow), 0.22);
 }
 
 .team-section-glow-2,
@@ -121,7 +121,7 @@
 .team-tabs {
     display: flex;
     gap: 0.35rem;
-    background: rgba(9, 32, 23, 0.85);
+    background: rgba(var(--rgb-panel), 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     padding: 0.4rem;
@@ -154,7 +154,7 @@
 @media (hover: hover) and (pointer: fine) {
     .team-tab:hover {
         color: var(--text-primary);
-        background: rgba(247, 244, 237, 0.06);
+        background: rgba(var(--rgb-offwhite), 0.06);
     }
 }
 
@@ -180,7 +180,7 @@
 
 /* Team Card Design */
 .team-card {
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-subtle);
@@ -208,7 +208,7 @@
 @media (hover: hover) and (pointer: fine) {
     .team-card:hover {
         transform: translateY(-3px);
-        background: rgba(12, 40, 29, 0.92);
+        background: rgba(var(--rgb-panel-3), 0.92);
         border-color: var(--beige-border);
         box-shadow: var(--shadow-inset-top), var(--shadow-lg);
     }
@@ -227,7 +227,7 @@
     height: 100%;
     border-radius: 50%;
     padding: 2.5px;
-    background: linear-gradient(135deg, rgba(216, 183, 116, 0.55), rgba(58, 161, 118, 0.25));
+    background: linear-gradient(135deg, rgba(var(--rgb-beige), 0.55), rgba(var(--rgb-emerald-2), 0.25));
     position: relative;
 }
 
@@ -471,7 +471,7 @@
     padding: 1.5rem 1.75rem;
     border: 1px dashed var(--beige-border);
     border-radius: var(--radius-xl);
-    background: rgba(9, 32, 23, 0.6);
+    background: rgba(var(--rgb-panel), 0.6);
     text-align: center;
 }
 
@@ -491,7 +491,7 @@
     height: 8px;
     border-radius: 50%;
     background: var(--beige-300);
-    box-shadow: 0 0 0 4px rgba(216, 183, 116, 0.15);
+    box-shadow: 0 0 0 4px rgba(var(--rgb-beige), 0.15);
 }
 
 /* Group tabs are a gooey nav with its own glass frame */

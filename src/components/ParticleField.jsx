@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { editionFromPath } from '../lib/edition';
 
 const ParticleField = ({ count = 40 }) => {
     const canvasRef = useRef(null);
@@ -45,7 +46,9 @@ const ParticleField = ({ count = 40 }) => {
                 opacity: isWarm ? (Math.random() * 0.22 + 0.08) : (Math.random() * 0.24 + 0.06),
                 pulseSpeed: Math.random() * 0.008 + 0.003,
                 pulseOffset: Math.random() * Math.PI * 2,
-                color: isWarm ? '216, 183, 116' : '109, 196, 158',
+                color: editionFromPath(window.location.pathname) === '2.0'
+                    ? (isWarm ? '34, 197, 94' : '0, 255, 136')
+                    : (isWarm ? '216, 183, 116' : '109, 196, 158'),
             });
         }
 

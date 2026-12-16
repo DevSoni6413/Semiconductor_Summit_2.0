@@ -45,7 +45,7 @@
     height: 100%;
     overflow: visible;
     /* Thin dark edge keeps the gold legible on cream surfaces */
-    filter: drop-shadow(0 0 0.6px rgba(6, 26, 18, 0.9));
+    filter: drop-shadow(0 0 0.6px rgba(var(--rgb-bg), 0.9));
     animation: chip-cursor-blink 1.4s ease-in-out infinite;
 }
 
@@ -53,12 +53,12 @@
     position: absolute;
     inset: -7px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(232, 204, 140, 0.55) 0%, rgba(216, 183, 116, 0.18) 45%, transparent 70%);
+    background: radial-gradient(circle, rgba(232, 204, 140, 0.55) 0%, rgba(var(--rgb-beige), 0.18) 45%, transparent 70%);
     animation: chip-cursor-glow 1.4s ease-in-out infinite;
 }
 
 .chip-cursor.is-hover .chip-cursor-glow {
-    background: radial-gradient(circle, rgba(246, 230, 188, 0.7) 0%, rgba(216, 183, 116, 0.25) 45%, transparent 70%);
+    background: radial-gradient(circle, rgba(246, 230, 188, 0.7) 0%, rgba(var(--rgb-beige), 0.25) 45%, transparent 70%);
 }
 
 /* A light breathing blink in the cursor's own gold — never a hard on/off */

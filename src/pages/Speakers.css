@@ -133,7 +133,7 @@
 /* ── REVEAL CARD ── */
 .reveal-card {
     position: relative;
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
     padding: 2.5rem;
@@ -147,7 +147,7 @@
     right: -120px;
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle, rgba(24, 91, 64, 0.16), transparent 70%);
+    background: radial-gradient(circle, rgba(var(--rgb-glow), 0.16), transparent 70%);
     pointer-events: none;
 }
 
@@ -203,9 +203,9 @@
 
 .speaker-profile-card {
     --theme-color: 109, 196, 158;
-    --theme-hex: #A6DFC4;
+    --theme-hex: var(--emerald-200);
     width: 260px;
-    background: rgba(6, 26, 18, 0.88);
+    background: rgba(var(--rgb-bg), 0.88);
     border: 1px solid var(--border-subtle);
     border-radius: 18px;
     overflow: hidden;
@@ -217,12 +217,12 @@
 
 .speaker-profile-card.theme-amber {
     --theme-color: 216, 183, 116;
-    --theme-hex: #E2CEAA;
+    --theme-hex: var(--c-beige-light);
 }
 
 .speaker-profile-card.theme-green {
     --theme-color: 109, 196, 158;
-    --theme-hex: #A6DFC4;
+    --theme-hex: var(--emerald-200);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -262,7 +262,7 @@
     left: 0;
     right: 0;
     height: 72px;
-    background: linear-gradient(to top, rgba(6, 26, 18, 0.92), transparent);
+    background: linear-gradient(to top, rgba(var(--rgb-bg), 0.92), transparent);
     pointer-events: none;
 }
 
@@ -293,7 +293,7 @@
 
 .expert-hero-card {
     position: relative;
-    background: rgba(9, 32, 23, 0.86);
+    background: rgba(var(--rgb-panel), 0.86);
     border: 1px solid var(--beige-border);
     border-radius: 22px;
     padding: 2.5rem;
@@ -307,7 +307,7 @@
     right: -120px;
     width: 380px;
     height: 380px;
-    background: radial-gradient(circle, rgba(216, 183, 116, 0.08), transparent 70%);
+    background: radial-gradient(circle, rgba(var(--rgb-beige), 0.08), transparent 70%);
     pointer-events: none;
 }
 
@@ -337,14 +337,14 @@
 }
 
 .expert-badge-location {
-    background: rgba(247, 244, 237, 0.05);
+    background: rgba(var(--rgb-offwhite), 0.05);
     border: 1px solid var(--border-default);
     color: var(--text-secondary);
 }
 
 .expert-badge-session {
-    background: rgba(33, 122, 86, 0.16);
-    border: 1px solid rgba(109, 196, 158, 0.28);
+    background: rgba(var(--rgb-emerald), 0.16);
+    border: 1px solid rgba(var(--rgb-mint), 0.28);
     color: var(--emerald-200);
 }
 
@@ -412,7 +412,7 @@
 
 .expert-membership-badge {
     padding: 0.3rem 0.7rem;
-    background: rgba(247, 244, 237, 0.04);
+    background: rgba(var(--rgb-offwhite), 0.04);
     border: 1px solid var(--border-subtle);
     border-radius: 8px;
     font-size: 0.7rem;
@@ -488,14 +488,14 @@
 }
 
 .expert-btn-linkedin {
-    background: rgba(11, 42, 30, 0.75);
+    background: rgba(var(--rgb-panel-2), 0.75);
     border-color: var(--border-default);
     color: var(--text-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .expert-btn-linkedin:hover {
-        background: rgba(17, 64, 45, 0.9);
+        background: rgba(var(--rgb-deep), 0.9);
         border-color: var(--beige-border);
         transform: translateY(-1px);
     }
@@ -509,7 +509,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .expert-btn-email:hover {
-        background: rgba(216, 183, 116, 0.16);
+        background: rgba(var(--rgb-beige), 0.16);
         transform: translateY(-1px);
     }
 }

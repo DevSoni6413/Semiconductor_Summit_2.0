@@ -34,8 +34,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(247, 244, 237, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(247, 244, 237, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-offwhite), 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.03) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
     -webkit-mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%);
@@ -53,7 +53,7 @@
     transform: translateX(-50%);
     width: 720px;
     height: 460px;
-    background: radial-gradient(ellipse, rgba(24, 91, 64, 0.4) 0%, transparent 70%);
+    background: radial-gradient(ellipse, rgba(var(--rgb-glow), 0.4) 0%, transparent 70%);
 }
 
 .hero-glow-2 {
@@ -61,7 +61,7 @@
     right: 10%;
     width: 440px;
     height: 360px;
-    background: radial-gradient(ellipse, rgba(216, 183, 116, 0.06) 0%, transparent 70%);
+    background: radial-gradient(ellipse, rgba(var(--rgb-beige), 0.06) 0%, transparent 70%);
 }
 
 /* Subtle horizontal circuit trace accent */
@@ -73,7 +73,7 @@
 
 .circuit-line {
     position: absolute;
-    background: linear-gradient(90deg, transparent, rgba(216, 183, 116, 0.16), transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--rgb-beige), 0.16), transparent);
     height: 1px;
     opacity: 0.45;
 }
@@ -160,10 +160,10 @@
     gap: 1.25rem;
     margin: 2rem auto 0;
     padding: 0.75rem 1.5rem;
-    background: rgba(9, 32, 23, 0.76);
+    background: rgba(var(--rgb-panel), 0.76);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(216, 183, 116, 0.24);
+    border: 1px solid rgba(var(--rgb-beige), 0.24);
     border-radius: 999px;
     box-shadow: var(--shadow-inset-top), var(--shadow-md);
 }
@@ -185,7 +185,7 @@
 .hero-info-divider {
     width: 1px;
     height: 18px;
-    background: rgba(247, 244, 237, 0.16);
+    background: rgba(var(--rgb-offwhite), 0.16);
 }
 
 /* Hero CTA Inline */
@@ -229,8 +229,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(247, 244, 237, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(247, 244, 237, 0.02) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-offwhite), 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.02) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
@@ -248,7 +248,7 @@
     transform: translate(-50%, -50%);
     width: 520px;
     height: 360px;
-    background: rgba(24, 91, 64, 0.16);
+    background: rgba(var(--rgb-glow), 0.16);
 }
 
 .section-glow-left {
@@ -256,7 +256,7 @@
     left: 8%;
     width: 420px;
     height: 360px;
-    background: rgba(24, 91, 64, 0.14);
+    background: rgba(var(--rgb-glow), 0.14);
 }
 
 .section-glow-right {
@@ -264,7 +264,7 @@
     right: 8%;
     width: 400px;
     height: 340px;
-    background: rgba(216, 183, 116, 0.04);
+    background: rgba(var(--rgb-beige), 0.04);
 }
 
 /* ====== STATS SECTION ====== */
@@ -283,7 +283,7 @@
     margin: 0 auto;
     position: relative;
     z-index: 1;
-    background: rgba(9, 32, 23, 0.78);
+    background: rgba(var(--rgb-panel), 0.78);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-subtle);
@@ -360,7 +360,7 @@
 
 .cta-card-inner {
     position: relative;
-    background: rgba(9, 32, 23, 0.85);
+    background: rgba(var(--rgb-panel), 0.85);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border-subtle);
@@ -377,7 +377,7 @@
     left: 15%;
     right: 15%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(216, 183, 116, 0.38), transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--rgb-beige), 0.38), transparent);
 }
 
 .cta-card-inner h3 {
@@ -424,7 +424,7 @@
 }
 
 .featured-event-card {
-    background: rgba(9, 32, 23, 0.85);
+    background: rgba(var(--rgb-panel), 0.85);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
     padding: 2.25rem;
@@ -450,17 +450,17 @@
 }
 
 .featured-event-card--shark::before {
-    background: linear-gradient(90deg, transparent, rgba(216, 183, 116, 0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--rgb-beige), 0.45), transparent);
 }
 
 .featured-event-card--gallery::before {
-    background: linear-gradient(90deg, transparent, rgba(109, 196, 158, 0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--rgb-mint), 0.45), transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
  .featured-event-card:hover {
      transform: translateY(-3px);
-     background: rgba(12, 40, 29, 0.92);
+     background: rgba(var(--rgb-panel-3), 0.92);
      box-shadow: var(--shadow-inset-top), var(--shadow-lg);
  }
 }
@@ -507,9 +507,9 @@
 }
 
 .fec-badge--gallery {
-    background: rgba(58, 161, 118, 0.12);
+    background: rgba(var(--rgb-emerald-2), 0.12);
     color: var(--emerald-200);
-    border-color: rgba(109, 196, 158, 0.28);
+    border-color: rgba(var(--rgb-mint), 0.28);
 }
 
 .fec-header h3 {
@@ -539,7 +539,7 @@
 }
 
 .fec-rounds {
-    background: rgba(247, 244, 237, 0.03);
+    background: rgba(var(--rgb-offwhite), 0.03);
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
     padding: 0.95rem 1.1rem;
@@ -604,7 +604,7 @@
     border-radius: 10px;
     border: 1px solid var(--border-default);
     color: var(--text-primary);
-    background: rgba(11, 42, 30, 0.5);
+    background: rgba(var(--rgb-panel-2), 0.5);
     text-decoration: none;
     transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.15s var(--ease-out), scale var(--duration-press) var(--ease-out);
     cursor: var(--cursor-chip-hover);
@@ -614,7 +614,7 @@
  .fec-btn-outline:hover {
      border-color: var(--beige-border);
      color: var(--text-primary);
-     background: rgba(17, 64, 45, 0.75);
+     background: rgba(var(--rgb-deep), 0.75);
  }
 }
 
@@ -689,7 +689,7 @@
     align-items: flex-start;
     gap: 1.1rem;
     padding: 1.65rem;
-    background: rgba(9, 32, 23, 0.8);
+    background: rgba(var(--rgb-panel), 0.8);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     box-shadow: var(--shadow-inset-top);
@@ -699,7 +699,7 @@
 @media (hover: hover) and (pointer: fine) {
  .about-feature-card:hover {
      border-color: var(--border-default);
-     background: rgba(12, 40, 29, 0.9);
+     background: rgba(var(--rgb-panel-3), 0.9);
      transform: translateY(-2px);
      box-shadow: var(--shadow-inset-top), var(--shadow-md);
  }
@@ -804,7 +804,7 @@
 .vision-card {
     text-align: center;
     padding: 2rem 1.35rem;
-    background: rgba(9, 32, 23, 0.8);
+    background: rgba(var(--rgb-panel), 0.8);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     box-shadow: var(--shadow-inset-top);
@@ -815,7 +815,7 @@
  .vision-card:hover {
      transform: translateY(-2px);
      border-color: var(--border-default);
-     background: rgba(12, 40, 29, 0.9);
+     background: rgba(var(--rgb-panel-3), 0.9);
      box-shadow: var(--shadow-inset-top), var(--shadow-md);
  }
 }
@@ -827,8 +827,8 @@
     align-items: center;
     justify-content: center;
     margin: 0 auto 1.15rem;
-    background: rgba(33, 122, 86, 0.16);
-    border: 1px solid rgba(109, 196, 158, 0.24);
+    background: rgba(var(--rgb-emerald), 0.16);
+    border: 1px solid rgba(var(--rgb-mint), 0.24);
     border-radius: 12px;
     color: var(--emerald-300);
 }
@@ -872,7 +872,7 @@
     justify-content: center;
     gap: 1.25rem;
     padding: 2.25rem 1.75rem;
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border-subtle);
     border-radius: 18px;
@@ -885,7 +885,7 @@
 @media (hover: hover) and (pointer: fine) {
  .partner-card:hover {
      border-color: var(--beige-border);
-     background: rgba(12, 40, 29, 0.92);
+     background: rgba(var(--rgb-panel-3), 0.92);
      transform: translateY(-3px);
      box-shadow: var(--shadow-inset-top), var(--shadow-lg);
  }
@@ -948,7 +948,7 @@
     grid-template-columns: 1fr 1.65fr;
     gap: 2.5rem;
     align-items: center;
-    background: rgba(9, 32, 23, 0.8);
+    background: rgba(var(--rgb-panel), 0.8);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
     padding: 2rem;

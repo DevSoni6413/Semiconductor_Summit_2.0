@@ -192,7 +192,7 @@
 
 /* Form Step */
 .form-step {
-    background: rgba(9, 32, 23, 0.86);
+    background: rgba(var(--rgb-panel), 0.86);
     backdrop-filter: blur(20px);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-2xl);
@@ -570,7 +570,7 @@
 .success-container {
     text-align: center;
     padding: 3rem 2rem;
-    background: rgba(9, 32, 23, 0.86);
+    background: rgba(var(--rgb-panel), 0.86);
     backdrop-filter: blur(20px);
     border: 1px solid var(--beige-border);
     border-radius: var(--radius-2xl);
@@ -1381,7 +1381,7 @@
     padding: 20px;
     margin-bottom: 16px;
     border: 1px solid var(--border-subtle);
-    background: rgba(9, 32, 23, 0.78);
+    background: rgba(var(--rgb-panel), 0.78);
     animation: cardSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
@@ -1607,8 +1607,8 @@
 .reg-summary {
     margin-bottom: 20px;
     border-radius: 18px;
-    border: 1px solid rgba(244, 239, 228, 0.1);
-    background: linear-gradient(180deg, rgba(244, 239, 228, 0.045), rgba(244, 239, 228, 0.015));
+    border: 1px solid rgba(var(--rgb-cream), 0.1);
+    background: linear-gradient(180deg, rgba(var(--rgb-cream), 0.045), rgba(var(--rgb-cream), 0.015));
     overflow: hidden;
     animation: stepSlideUp 0.4s ease both;
 }
@@ -1618,7 +1618,7 @@
     align-items: center;
     gap: 14px;
     padding: 18px 20px;
-    border-bottom: 1px solid rgba(244, 239, 228, 0.08);
+    border-bottom: 1px solid rgba(var(--rgb-cream), 0.08);
 }
 
 .reg-summary-avatar {
@@ -1631,8 +1631,8 @@
     font-family: var(--font-heading, inherit);
     font-weight: 700;
     font-size: 1.05rem;
-    color: #0B2318;
-    background: linear-gradient(135deg, #FBE38A, #D9A21B);
+    color: var(--c-ink-2);
+    background: linear-gradient(135deg, var(--c-gold-light), var(--c-gold-deep));
 }
 
 .reg-summary-who {
@@ -1645,13 +1645,13 @@
 
 .reg-summary-who strong {
     font-size: 1.05rem;
-    color: #F4EFE4;
+    color: var(--c-cream);
     overflow-wrap: anywhere;
 }
 
 .reg-summary-who span {
     font-size: 0.82rem;
-    color: rgba(244, 239, 228, 0.6);
+    color: rgba(var(--rgb-cream), 0.6);
     overflow-wrap: anywhere;
 }
 
@@ -1659,9 +1659,9 @@
     flex-shrink: 0;
     padding: 5px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(244, 239, 228, 0.16);
+    border: 1px solid rgba(var(--rgb-cream), 0.16);
     background: transparent;
-    color: rgba(244, 239, 228, 0.75);
+    color: rgba(var(--rgb-cream), 0.75);
     font-size: 0.75rem;
     font-weight: 600;
     cursor: var(--cursor-chip-hover);
@@ -1670,9 +1670,9 @@
 
 @media (hover: hover) and (pointer: fine) {
     .reg-summary-edit:hover {
-        background: rgba(244, 239, 228, 0.08);
-        border-color: rgba(244, 239, 228, 0.3);
-        color: #F4EFE4;
+        background: rgba(var(--rgb-cream), 0.08);
+        border-color: rgba(var(--rgb-cream), 0.3);
+        color: var(--c-cream);
     }
 }
 
@@ -1690,7 +1690,7 @@
 }
 
 .reg-summary-day + .reg-summary-day {
-    border-left: 1px solid rgba(244, 239, 228, 0.08);
+    border-left: 1px solid rgba(var(--rgb-cream), 0.08);
 }
 
 .reg-summary-day-head {
@@ -1705,7 +1705,7 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #F6CF4E;
+    color: var(--c-gold);
 }
 
 .reg-summary-day ul {
@@ -1729,32 +1729,32 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: rgba(244, 239, 228, 0.22);
+    background: rgba(var(--rgb-cream), 0.22);
 }
 
 .reg-summary-day li.is-yes .reg-summary-dot {
-    background: #6DC49E;
-    box-shadow: 0 0 0 3px rgba(109, 196, 158, 0.18);
+    background: var(--c-mint);
+    box-shadow: 0 0 0 3px rgba(var(--rgb-mint), 0.18);
 }
 
 .reg-summary-day li.is-info .reg-summary-dot {
-    background: #F6CF4E;
+    background: var(--c-gold);
 }
 
 .reg-summary-name {
     font-size: 0.78rem;
-    color: rgba(244, 239, 228, 0.55);
+    color: rgba(var(--rgb-cream), 0.55);
 }
 
 .reg-summary-value {
     grid-column: 2;
     font-size: 0.9rem;
     font-weight: 600;
-    color: #F4EFE4;
+    color: var(--c-cream);
 }
 
 .reg-summary-day li.is-no .reg-summary-value {
-    color: rgba(244, 239, 228, 0.45);
+    color: rgba(var(--rgb-cream), 0.45);
     font-weight: 500;
 }
 
@@ -1765,7 +1765,7 @@
 
     .reg-summary-day + .reg-summary-day {
         border-left: none;
-        border-top: 1px solid rgba(244, 239, 228, 0.08);
+        border-top: 1px solid rgba(var(--rgb-cream), 0.08);
     }
 
     .reg-summary-person {
@@ -1894,8 +1894,8 @@
     margin-bottom: 1.25rem;
     padding: 14px 16px;
     border-radius: 12px;
-    border: 1px dashed rgba(246, 207, 78, 0.55);
-    background: rgba(246, 207, 78, 0.08);
+    border: 1px dashed rgba(var(--rgb-gold), 0.55);
+    background: rgba(var(--rgb-gold), 0.08);
     color: #F6E7C6;
     font-size: 0.9rem;
     line-height: 1.55;
@@ -1904,7 +1904,7 @@
 .test-mode-note svg {
     flex-shrink: 0;
     margin-top: 2px;
-    color: #F6CF4E;
+    color: var(--c-gold);
 }
 
 .test-mode-note p {
@@ -1922,15 +1922,15 @@
 .register-header .register-signin {
     margin-top: 0.6rem;
     font-size: 0.9rem;
-    color: rgba(244, 239, 228, 0.6);
+    color: rgba(var(--rgb-cream), 0.6);
 }
 
 .register-signin a,
 .error-link {
-    color: #F4EFE4;
+    color: var(--c-cream);
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: rgba(244, 239, 228, 0.35);
+    text-decoration-color: rgba(var(--rgb-cream), 0.35);
     text-underline-offset: 3px;
 }
 
@@ -1942,6 +1942,6 @@ select.input {
 
 .input-group select option,
 select.input option {
-    background-color: #0B2318;
-    color: #F4EFE4;
+    background-color: var(--c-ink-2);
+    color: var(--c-cream);
 }

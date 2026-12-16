@@ -1,0 +1,125 @@
+/* ===================================================================
+   SEMICONDUCTOR SUMMIT 2.0: its original colour palette
+   Near-black background with an emerald glow, white headings, mint text,
+   neon-green accents and green buttons with black text (as in 2026).
+   Applies only to 2.0 pages: <html data-edition="2.0"> (set in index.html
+   and App.jsx). Summit 3.0 keeps the default palette in index.css.
+   =================================================================== */
+
+html[data-edition="2.0"] {
+  /* Surfaces: deep near-black */
+  --bg-primary: #030706;
+  --bg-secondary: #0a0f0d;
+  --bg-tertiary: #111916;
+  --bg-elevated: #1a2420;
+  --bg-card: rgba(17, 25, 22, 0.85);
+  --bg-card-solid: #0d1411;
+
+  --glass-bg: rgba(10, 15, 13, 0.8);
+  --glass-border: rgba(34, 197, 94, 0.15);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+  /* Green scale */
+  --emerald-950: #020504;
+  --emerald-900: #030706;
+  --emerald-850: #0a0f0d;
+  --emerald-800: #111916;
+  --emerald-700: #065f46;
+  --emerald-600: #047857;
+  --emerald-500: #10b981;
+  --emerald-400: #22c55e;
+  --emerald-300: #34d399;
+  --emerald-200: #a7f3d0;
+  --emerald-100: #d1fae5;
+  --emerald-50: #ecfdf5;
+
+  --neon-green: #00ff88;
+  --matrix-green: #00ff41;
+  --circuit-green: #22c55e;
+
+  /* Text: white headings, mint body */
+  --text-primary: #ffffff;
+  --text-secondary: #a7f3d0;
+  --text-tertiary: #6ee7b7;
+  --text-muted: #4d7c6a;
+
+  /* Buttons: green with black text */
+  --surface-cream: #22c55e;
+  --surface-cream-hover: #4ade80;
+  --text-on-cream: #000000;
+
+  /* Former gold accents become green */
+  --beige-50: #ecfdf5;
+  --beige-100: #d1fae5;
+  --beige-200: #a7f3d0;
+  --beige-300: #22c55e;
+  --beige-400: #10b981;
+  --beige-subtle: rgba(34, 197, 94, 0.09);
+  --beige-border: rgba(34, 197, 94, 0.25);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #10b981 0%, #22c55e 50%, #00ff88 100%);
+  --gradient-cream: linear-gradient(135deg, #10b981 0%, #22c55e 50%, #00ff88 100%);
+  --gradient-gold: linear-gradient(135deg, #10b981 0%, #22c55e 50%, #00ff88 100%);
+  --gradient-secondary: linear-gradient(135deg, #065f46 0%, #15803d 100%);
+  --gradient-glow: linear-gradient(135deg, rgba(16, 185, 129, 0.4) 0%, rgba(34, 197, 94, 0.3) 100%);
+  --gradient-hero: radial-gradient(ellipse at top, rgba(16, 185, 129, 0.15) 0%, #030706 50%, #030706 100%);
+  --gradient-circuit: linear-gradient(180deg, transparent 0%, rgba(0, 255, 136, 0.05) 50%, transparent 100%);
+
+  /* Borders and shadows: green glow */
+  --border-subtle: rgba(34, 197, 94, 0.08);
+  --border-default: rgba(34, 197, 94, 0.15);
+  --border-strong: rgba(34, 197, 94, 0.25);
+  --border-emerald: rgba(34, 197, 94, 0.3);
+  --border-glow: rgba(0, 255, 136, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.6);
+  --shadow-inset-top: inset 0 1px 0 rgba(34, 197, 94, 0.06);
+  --shadow-glow: 0 0 40px rgba(16, 185, 129, 0.4);
+  --shadow-glow-neon: 0 0 60px rgba(0, 255, 136, 0.5);
+  --shadow-glow-accent: 0 0 40px rgba(34, 197, 94, 0.4);
+
+  /* Named colours (see index.css) */
+  --c-cream: #ffffff;
+  --c-offwhite: #ffffff;
+  --c-gold: #22c55e;
+  --c-gold-light: #4ade80;
+  --c-gold-deep: #10b981;
+  --c-beige: #34d399;
+  --c-beige-light: #6ee7b7;
+  --c-ink: #030706;
+  --c-ink-2: #0a0f0d;
+  --c-mint: #34d399;
+  --rgb-cream: 255, 255, 255;
+  --rgb-offwhite: 255, 255, 255;
+  --rgb-gold: 34, 197, 94;
+  --rgb-beige: 52, 211, 153;
+  --rgb-panel: 17, 25, 22;
+  --rgb-panel-2: 20, 30, 26;
+  --rgb-panel-3: 18, 28, 24;
+  --rgb-bg: 3, 7, 6;
+  --rgb-bg-deep: 2, 5, 4;
+  --rgb-glow: 16, 185, 129;
+  --rgb-deep: 6, 95, 70;
+  --rgb-emerald: 16, 185, 129;
+  --rgb-emerald-2: 34, 197, 94;
+  --rgb-mint: 52, 211, 153;
+
+  background: #030706;
+}
+
+/* The original glowing green buttons */
+html[data-edition="2.0"] .btn-primary {
+  background: var(--gradient-primary);
+  color: #000;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-edition="2.0"] .btn-primary:hover {
+    background: var(--gradient-primary);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35), 0 0 32px rgba(0, 255, 136, 0.18);
+  }
+}

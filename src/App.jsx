@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -39,7 +39,7 @@ const ComingSoon3 = lazy(() => import('./pages/summit3/ComingSoon3'))
 
 // Minimal fallback — no spinner, just calm bottle-green shell so there's no flash
 const PageShell = () => (
-  <div style={{ minHeight: '100vh', background: '#061A12' }} />
+  <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }} />
 )
 
 // Pages that never showed the site navbar keep their own full-screen layout
@@ -53,6 +53,11 @@ function App() {
   // Enable semiconductor-themed click ripples
   useCircuitRipple();
   const { pathname } = useLocation();
+
+  // Mark the page with its edition before it paints: 2.0 uses its original colours
+  useLayoutEffect(() => {
+    document.documentElement.dataset.edition = editionFromPath(pathname);
+  }, [pathname]);
 
   // The browser tab names the edition being viewed
   useEffect(() => {

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import PageLoader from './components/PageLoader.jsx'
 import './index.css'
+import './styles/edition-2.css'
 import './styles/semiconductor-theme.css'
 
 // Show the intro loader once per browser session, not on every refresh

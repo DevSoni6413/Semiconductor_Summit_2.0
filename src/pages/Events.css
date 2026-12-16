@@ -46,7 +46,7 @@
     position: sticky;
     top: 72px;
     z-index: 40;
-    background: rgba(6, 26, 18, 0.88);
+    background: rgba(var(--rgb-bg), 0.88);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid var(--border-subtle);
@@ -75,7 +75,7 @@
     gap: 0.45rem;
     padding: 0.55rem 1.15rem;
     border-radius: 999px;
-    background: rgba(11, 42, 30, 0.65);
+    background: rgba(var(--rgb-panel-2), 0.65);
     border: 1px solid var(--border-subtle);
     color: var(--text-tertiary);
     cursor: var(--cursor-chip-hover);
@@ -87,7 +87,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .filter-tab:hover {
-        background: rgba(17, 64, 45, 0.75);
+        background: rgba(var(--rgb-deep), 0.75);
         border-color: var(--border-default);
         color: var(--text-primary);
     }
@@ -180,7 +180,7 @@
 .ev-card-overlay-grad {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(6, 26, 18, 0.96) 10%, rgba(6, 26, 18, 0.35) 45%, transparent 100%);
+    background: linear-gradient(to top, rgba(var(--rgb-bg), 0.96) 10%, rgba(var(--rgb-bg), 0.35) 45%, transparent 100%);
     opacity: 0.92;
     transition: opacity 0.35s var(--ease-out);
 }
@@ -202,7 +202,7 @@
     top: 0;
     left: 0;
     right: 0;
-    background: rgba(6, 26, 18, 0.88);
+    background: rgba(var(--rgb-bg), 0.88);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border-default);
     color: var(--beige-100);
@@ -315,7 +315,7 @@
 .ev-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(4, 18, 12, 0.88);
+    background: rgba(var(--rgb-bg-deep), 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     z-index: 1000;
@@ -356,7 +356,7 @@
     position: absolute;
     top: 1.25rem;
     right: 1.25rem;
-    background: rgba(6, 26, 18, 0.72);
+    background: rgba(var(--rgb-bg), 0.72);
     border: 1px solid var(--border-default);
     color: var(--text-primary);
     width: 38px;
@@ -401,7 +401,7 @@
 .ev-modal-poster-overlay-grad {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, transparent 40%, rgba(4, 18, 12, 0.7) 100%);
+    background: radial-gradient(circle at center, transparent 40%, rgba(var(--rgb-bg-deep), 0.7) 100%);
     z-index: 1;
 }
 
@@ -423,7 +423,7 @@
 .ev-modal-badge {
     display: inline-block;
     padding: 0.3rem 0.85rem;
-    background: rgba(247, 244, 237, 0.04);
+    background: rgba(var(--rgb-offwhite), 0.04);
     border: 1px solid var(--border-default);
     border-radius: 999px;
     font-family: var(--font-mono);
@@ -456,7 +456,7 @@
 }
 
 .ev-modal-info-box {
-    background: rgba(247, 244, 237, 0.03);
+    background: rgba(var(--rgb-offwhite), 0.03);
     border: 1px solid var(--border-subtle);
     padding: 1rem 1.15rem;
     border-radius: 12px;
@@ -517,7 +517,7 @@
 
 /* ── Rounds / Deadlines / Note extras ── */
 .ev-modal-extras {
-    background: rgba(247, 244, 237, 0.03);
+    background: rgba(var(--rgb-offwhite), 0.03);
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
     padding: 0.9rem 1.1rem;
@@ -609,7 +609,7 @@
 .ev-btn-outline {
     flex: 1;
     padding: 0.85rem 1rem;
-    background: rgba(11, 42, 30, 0.5);
+    background: rgba(var(--rgb-panel-2), 0.5);
     border: 1px solid var(--border-default);
     color: var(--text-primary);
     border-radius: 10px;
@@ -625,7 +625,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .ev-btn-outline:hover {
-        background: rgba(17, 64, 45, 0.75);
+        background: rgba(var(--rgb-deep), 0.75);
         border-color: var(--beige-border);
     }
 }
@@ -674,8 +674,8 @@
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(rgba(247, 244, 237, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(247, 244, 237, 0.02) 1px, transparent 1px);
+        linear-gradient(rgba(var(--rgb-offwhite), 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--rgb-offwhite), 0.02) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
@@ -688,7 +688,7 @@
     transform: translate(-50%, -50%);
     width: 560px;
     height: 360px;
-    background: rgba(24, 91, 64, 0.2);
+    background: rgba(var(--rgb-glow), 0.2);
     border-radius: 50%;
     filter: blur(110px);
 }
@@ -703,7 +703,7 @@
 .events-cta-content {
     text-align: center;
     padding: 3rem;
-    background: rgba(9, 32, 23, 0.85);
+    background: rgba(var(--rgb-panel), 0.85);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border-subtle);

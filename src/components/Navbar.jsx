@@ -8,7 +8,7 @@ import SummitLogo from './SummitLogo'
 import EditionToggle from './EditionToggle'
 import CircleMenu from './CircleMenu'
 import GooeyNav from './reactbits/GooeyNav'
-import { GOOEY_PROPS, GOOEY_THEME } from './gooeyTheme'
+import { gooeyThemeFor } from './gooeyTheme'
 import { useEdition } from '../lib/edition'
 
 const NAV_LINKS = [
@@ -121,8 +121,8 @@ const Navbar = () => {
                         activeIndex={activeIndex}
                         size="sm"
                         ariaLabel="Main"
-                        style={GOOEY_THEME}
-                        {...GOOEY_PROPS}
+                        style={gooeyThemeFor(edition.id).style}
+                        {...gooeyThemeFor(edition.id).props}
                     />
                 </div>
 

@@ -94,7 +94,7 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: rgba(216, 183, 116, 0.14);
+    background: rgba(var(--rgb-beige), 0.14);
     border: 1px solid var(--beige-border);
     display: flex;
     align-items: center;
@@ -174,7 +174,7 @@
     align-items: center;
     gap: 1rem;
     padding: 1.35rem 1.5rem;
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     text-decoration: none;
@@ -200,7 +200,7 @@
         border-color: var(--border-default);
         transform: translateY(-2px);
         box-shadow: var(--shadow-inset-top), var(--shadow-md);
-        background: rgba(12, 40, 29, 0.92);
+        background: rgba(var(--rgb-panel-3), 0.92);
     }
 }
 
@@ -208,7 +208,7 @@
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background: rgba(247, 244, 237, 0.04);
+    background: rgba(var(--rgb-offwhite), 0.04);
     border: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
@@ -259,7 +259,7 @@
 
 .accom-card {
     position: relative;
-    background: rgba(9, 32, 23, 0.84);
+    background: rgba(var(--rgb-panel), 0.84);
     border: 1px solid var(--border-subtle);
     border-left: 3px solid var(--accent, var(--beige-300));
     border-radius: 18px;
@@ -283,7 +283,7 @@
     right: -60px;
     width: 180px;
     height: 180px;
-    background: radial-gradient(circle, rgba(216, 183, 116, 0.05), transparent 70%);
+    background: radial-gradient(circle, rgba(var(--rgb-beige), 0.05), transparent 70%);
     pointer-events: none;
 }
 
@@ -316,7 +316,7 @@
 }
 
 .accom-pricing {
-    background: rgba(247, 244, 237, 0.03);
+    background: rgba(var(--rgb-offwhite), 0.03);
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
     overflow: hidden;
@@ -391,7 +391,7 @@
     line-height: 1.55;
     margin-bottom: 1.25rem;
     padding: 0.65rem 0.8rem;
-    background: rgba(247, 244, 237, 0.025);
+    background: rgba(var(--rgb-offwhite), 0.025);
     border-radius: 8px;
     border: 1px solid var(--border-subtle);
 }
@@ -413,12 +413,12 @@
     border-radius: 10px;
     text-decoration: none;
     transition: transform 0.15s var(--ease-out), background-color 0.2s var(--ease-out);
-    background: rgba(247, 244, 237, 0.03);
+    background: rgba(var(--rgb-offwhite), 0.03);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .accom-map-btn:hover {
-        background: rgba(247, 244, 237, 0.07);
+        background: rgba(var(--rgb-offwhite), 0.07);
         transform: translateY(-1px);
     }
 }
@@ -432,7 +432,7 @@
 }
 
 .transport-item {
-    background: rgba(9, 32, 23, 0.82);
+    background: rgba(var(--rgb-panel), 0.82);
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
     overflow: hidden;
@@ -458,7 +458,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .transport-toggle:hover {
-        background: rgba(247, 244, 237, 0.03);
+        background: rgba(var(--rgb-offwhite), 0.03);
     }
 }
 
@@ -487,7 +487,7 @@
     font-size: 0.72rem;
     color: var(--text-tertiary);
     padding: 0.18rem 0.6rem;
-    background: rgba(247, 244, 237, 0.05);
+    background: rgba(var(--rgb-offwhite), 0.05);
     border-radius: 999px;
 }
 
@@ -521,7 +521,7 @@
 }
 
 .operator-card {
-    background: rgba(247, 244, 237, 0.025);
+    background: rgba(var(--rgb-offwhite), 0.025);
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
     padding: 1rem 1.25rem;
@@ -554,8 +554,8 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.45rem 0.85rem;
-    background: rgba(33, 122, 86, 0.12);
-    border: 1px solid rgba(109, 196, 158, 0.24);
+    background: rgba(var(--rgb-emerald), 0.12);
+    border: 1px solid rgba(var(--rgb-mint), 0.24);
     border-radius: 999px;
     text-decoration: none;
     transition: transform 0.15s var(--ease-out), background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), scale var(--duration-press) var(--ease-out);
@@ -564,8 +564,8 @@
 
 @media (hover: hover) and (pointer: fine) {
     .contact-chip:hover {
-        background: rgba(33, 122, 86, 0.24);
-        border-color: rgba(109, 196, 158, 0.42);
+        background: rgba(var(--rgb-emerald), 0.24);
+        border-color: rgba(var(--rgb-mint), 0.42);
         transform: translateY(-1px);
     }
 }
@@ -609,7 +609,7 @@
     font-size: 0.74rem;
     font-weight: 500;
     padding: 0.22rem 0.6rem;
-    background: rgba(247, 244, 237, 0.04);
+    background: rgba(var(--rgb-offwhite), 0.04);
     border: 1px solid var(--border-subtle);
     border-radius: 6px;
     color: var(--text-secondary);
@@ -646,7 +646,7 @@
 .travel-cta {
     text-align: center;
     padding: 3.25rem 2rem;
-    background: rgba(9, 32, 23, 0.85);
+    background: rgba(var(--rgb-panel), 0.85);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
     box-shadow: var(--shadow-inset-top), var(--shadow-lg);

@@ -3,14 +3,14 @@ import './SpeakerCard.css';
 
 // Bottle-green glass frame and cream text, so the card belongs to the site
 const CARD_THEME = {
-    '--pc-frame': 'rgba(9, 32, 23, 0.72)',
-    '--pc-frame-edge': 'rgba(247, 244, 237, 0.1)',
-    '--pc-frame-highlight': 'rgba(247, 244, 237, 0.07)',
+    '--pc-frame': 'rgba(var(--rgb-panel), 0.72)',
+    '--pc-frame-edge': 'rgba(var(--rgb-offwhite), 0.1)',
+    '--pc-frame-highlight': 'rgba(var(--rgb-offwhite), 0.07)',
     '--pc-frame-shadow': '0 22px 44px -20px rgba(2, 12, 8, 0.85), 0 6px 16px -8px rgba(2, 12, 8, 0.55)',
-    '--pc-tile-edge': 'rgba(247, 244, 237, 0.08)',
-    '--pc-tile-highlight': 'rgba(247, 244, 237, 0.1)',
-    '--pc-ink': '#F4EFE4',
-    '--pc-muted': 'rgba(244, 239, 228, 0.62)',
+    '--pc-tile-edge': 'rgba(var(--rgb-offwhite), 0.08)',
+    '--pc-tile-highlight': 'rgba(var(--rgb-offwhite), 0.1)',
+    '--pc-ink': 'var(--c-cream)',
+    '--pc-muted': 'rgba(var(--rgb-cream), 0.62)',
 };
 
 /**

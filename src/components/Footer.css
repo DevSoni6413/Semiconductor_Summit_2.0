@@ -18,7 +18,7 @@
     transform: translateX(-50%);
     width: 680px;
     height: 160px;
-    background: radial-gradient(ellipse, rgba(24, 91, 64, 0.24) 0%, rgba(216, 183, 116, 0.04) 45%, transparent 72%);
+    background: radial-gradient(ellipse, rgba(var(--rgb-glow), 0.24) 0%, rgba(var(--rgb-beige), 0.04) 45%, transparent 72%);
     pointer-events: none;
 }
 
@@ -101,7 +101,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(11, 42, 30, 0.7);
+    background: rgba(var(--rgb-panel-2), 0.7);
     border: 1px solid var(--border-subtle);
     border-radius: 10px;
     color: var(--text-tertiary);

@@ -44,12 +44,12 @@ const logger = winston.createLogger({
     exitOnError: false
 });
 
-// Add console transport in non-production environments
-if (process.env.NODE_ENV !== 'production') {
-    logger.add(new winston.transports.Console({
-        format: consoleFormat
-    }));
-}
+// Always log to the console too: hosts such as Render only show what the app
+// prints, so without this, startup errors (e.g. a refused database login) are invisible.
+// Production prints plain JSON lines; development prints coloured, readable lines.
+logger.add(new winston.transports.Console({
+    format: process.env.NODE_ENV === 'production' ? logFormat : consoleFormat
+}));
 
 // Create a stream for Morgan (HTTP request logging)
 logger.stream = {

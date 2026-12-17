@@ -399,28 +399,28 @@ const sendRejectionEmail = async (user, reason) => {
 // ══════════════════════════════════════════════════════════════════════════════
 //  3. PASSWORD RESET EMAIL
 // ══════════════════════════════════════════════════════════════════════════════
-const sendPasswordResetEmail = async (user, newPassword) => {
+const sendPasswordResetEmail = async (user, newPassword, validMinutes = 30) => {
   const contentHtml = `
       ${greeting(user.name)}
-      ${bodyText('Your password for <strong>Semiconductor Summit 2.0</strong> has been reset. Use the new credentials below to sign in to your participant dashboard.')}
+      ${bodyText(`We received a request to reset your <strong>Semiconductor Summit</strong> password. Sign in with the temporary password below within <strong>${validMinutes} minutes</strong>, and you will then choose a new password of your own.`)}
 
-      ${sectionCard('New Login Credentials', `
+      ${sectionCard('Temporary Login Details', `
         ${credentialBox('Email / Username', user.email)}
-        ${credentialBox('New Temporary Password', newPassword)}
+        ${credentialBox('Temporary Password', newPassword)}
       `, '#7c3aed')}
 
       <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation" style="margin-bottom:28px;">
         <tr><td align="center">${ctaButton(LOGIN_URL, 'Sign In Now', '#7c3aed')}</td></tr>
       </table>
 
-      ${warningNote('&#128274;&nbsp; <strong>Didn\'t request this?</strong> If you did not request a password reset, please contact our team at <strong>semisummit.ec@charusat.ac.in</strong> immediately. Change your password after login.')}
+      ${warningNote('&#128274;&nbsp; <strong>Didn\'t request this?</strong> You can ignore this email: your current password still works, and this temporary one expires on its own. If it keeps happening, contact our team at <strong>semisummit.ec@charusat.ac.in</strong>.')}
     `;
 
   const html = baseTemplate({ accentColor: '#7c3aed', contentHtml });
 
   const sent = await sendWithRetry({
     to: user.email,
-    subject: 'Semiconductor Summit 2.0 - Your Password Has Been Reset',
+    subject: 'Semiconductor Summit - Your temporary password',
     html
   });
   if (sent) console.log(`✅ Password reset email sent to ${user.email}`);
@@ -545,7 +545,13 @@ const sendContactEmail = async ({ name, email, subject, message }) => {
   return sent;
 };
 
+/** True when emails can actually go out (Gmail API set up, or saved as files in the test environment). */
+const emailReady = () =>
+  process.env.EMAIL_DRY_RUN === 'true' ||
+  Boolean(EMAIL_USER && GMAIL_CLIENT_ID && GMAIL_CLIENT_SECRET && GMAIL_REFRESH_TOKEN);
+
 module.exports = {
+  emailReady,
   generatePassword,
   sendCredentialsEmail,
   sendRejectionEmail,

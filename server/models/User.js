@@ -136,6 +136,12 @@ const userSchema = new mongoose.Schema({
     razorpayPayerEmail: { type: String, trim: true, lowercase: true },
     razorpayPayerContact: { type: String, trim: true },
     paidAt: { type: Date },
+    // Forgot password: a temporary password emailed to the user. It works once,
+    // until it expires, alongside the current password (so a stranger requesting a
+    // reset for someone else's email cannot lock them out).
+    resetPasswordHash: { type: String, select: false },
+    resetPasswordExpires: { type: Date, select: false },
+    resetRequestedAt: { type: Date, select: false },
     // Legacy manual payment fields (deprecated - keeping for backward compatibility)
     transactionId: {
         type: String,
@@ -215,6 +221,9 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 userSchema.methods.toJSON = function () {
     const user = this.toObject();
     delete user.password;
+    delete user.resetPasswordHash;
+    delete user.resetPasswordExpires;
+    delete user.resetRequestedAt;
     return user;
 };
 

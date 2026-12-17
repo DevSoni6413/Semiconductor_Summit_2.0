@@ -30,3 +30,8 @@ server/.env
 server/uploads/payments/
 server/uploads/receipts/
 server/uploads/*.zip
+
+# Private notes with passwords or connection strings: never commit
+*password*.txt
+*Password*.txt
+*secret*.txt

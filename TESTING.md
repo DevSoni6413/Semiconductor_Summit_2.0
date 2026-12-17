@@ -138,6 +138,29 @@ Before opening registration for real, set these on the server (Render > Environm
 Without the Razorpay keys, registration refuses everyone (it never accepts unchecked
 payments). Without the webhook secret, the Razorpay webhook is ignored.
 
+## Faculty and coordinator accounts (live database)
+
+Faculty and coordinators can't sign up on the website. Create their accounts with:
+
+```
+npm run account
+```
+
+Paste the database connection string when asked (it stays hidden and isn't saved), then:
+1 creates a faculty account, 2 a coordinator account, 3 gives someone a new password,
+4 lists staff accounts. Each new password is random, shown once, and must be changed at
+the first sign-in. Don't screenshot it: send it to the person privately.
+
+## Forgot password
+
+**Forgot Password?** on the sign-in page emails a temporary password to the account's
+own email. It works once, for 30 minutes, and the person then chooses their own password.
+Their current password keeps working until then, so nobody can lock someone else out.
+It needs email sending set up on the server (`EMAIL_USER`, `GMAIL_CLIENT_ID`,
+`GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` on Render). Until then the popup asks
+people to contact the organisers, who can use `npm run account` (option 3).
+In the test environment, the email is saved in `server/dev/outbox/`.
+
 ## Emails
 
 Nothing is sent. Every email the site would send (login details, password resets,

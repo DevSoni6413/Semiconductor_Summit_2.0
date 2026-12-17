@@ -14,14 +14,10 @@ const Login = () => {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
-    // Forgot-password modal state
+    // Forgot password: emails a temporary password to the account's email
     const [showForgotModal, setShowForgotModal] = useState(false)
     const [forgotEmail, setForgotEmail] = useState('')
-    const [forgotNewPassword, setForgotNewPassword] = useState('')
-    const [forgotConfirmPassword, setForgotConfirmPassword] = useState('')
-    const [showForgotNewPwd, setShowForgotNewPwd] = useState(false)
-    const [showForgotConfirmPwd, setShowForgotConfirmPwd] = useState(false)
-    const [forgotStatus, setForgotStatus] = useState({ loading: false, success: false, error: '' })
+    const [forgotStatus, setForgotStatus] = useState({ loading: false, sent: false, error: '' })
 
     // mustChangePassword modal state (shown after first login with a temp password)
     const [showChangePwdModal, setShowChangePwdModal] = useState(false)
@@ -92,29 +88,23 @@ const Login = () => {
         setLoading(false)
     }
 
+    const openForgot = () => {
+        setForgotEmail(email)
+        setForgotStatus({ loading: false, sent: false, error: '' })
+        setShowForgotModal(true)
+    }
+
+    const closeForgot = () => setShowForgotModal(false)
+
     const handleForgotPassword = async (e) => {
         e.preventDefault()
-        // Client-side validation before hitting the server
-        if (forgotNewPassword.length < 8) {
-            setForgotStatus({ loading: false, success: false, error: 'Password must be at least 8 characters' })
-            return
-        }
-        if (forgotNewPassword !== forgotConfirmPassword) {
-            setForgotStatus({ loading: false, success: false, error: 'Passwords do not match' })
-            return
-        }
-        setForgotStatus({ loading: true, success: false, error: '' })
-
+        setForgotStatus({ loading: true, sent: false, error: '' })
         try {
-            await api.post('/auth/forgot-password', {
-                email: forgotEmail,
-                newPassword: forgotNewPassword,
-                confirmPassword: forgotConfirmPassword,
-            })
-            setForgotStatus({ loading: false, success: true, error: '' })
-        } catch (error) {
-            const errorMessage = error.response?.data?.error || 'Failed to reset password. Please try again.'
-            setForgotStatus({ loading: false, success: false, error: errorMessage })
+            await api.post('/auth/forgot-password', { email: forgotEmail })
+            setForgotStatus({ loading: false, sent: true, error: '' })
+        } catch (err) {
+            const message = err.response?.data?.error || 'Something went wrong. Please try again.'
+            setForgotStatus({ loading: false, sent: false, error: message })
         }
     }
 
@@ -176,7 +166,7 @@ const Login = () => {
                             <button
                                 type="button"
                                 className="forgot-password-link"
-                                onClick={() => setShowForgotModal(true)}
+                                onClick={openForgot}
                             >
                                 Forgot Password?
                             </button>
@@ -244,125 +234,76 @@ const Login = () => {
                 <Link to={edition.to('/')} className="auth-back">← Back to Home</Link>
             </AuthLayout>
 
-            {/* Forgot Password Modal */}
+            {/* Forgot Password: email a temporary password */}
             {showForgotModal && (
-                <div className="modal-overlay">
-                    <div className="modal-content forgot-password-modal">
-                        <button
-                            className="modal-close"
-                            onClick={() => {
-                                setShowForgotModal(false)
-                                setForgotStatus({ loading: false, success: false, error: '' })
-                                setForgotEmail('')
-                                setForgotNewPassword('')
-                                setForgotConfirmPassword('')
-                            }}
-                        >
+                <div className="modal-overlay" onClick={closeForgot}>
+                    <div
+                        className="modal-content forgot-password-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="forgot-title"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button className="modal-close" aria-label="Close" onClick={closeForgot}>
                             &times;
                         </button>
 
-                        <div className="modal-header">
-                            <div className="modal-icon-wrapper">
-                                <Lock size={24} />
-                            </div>
-                            <h2>Reset Password</h2>
-                            <p>Enter your email and choose a new password.</p>
-                        </div>
-
-                        {forgotStatus.success ? (
+                        {forgotStatus.sent ? (
                             <div className="forgot-success">
                                 <CheckCircle size={48} className="success-icon" />
-                                <h3>Password Changed!</h3>
-                                <p>Your password has been updated. You can now sign in with your new password.</p>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={() => {
-                                        setShowForgotModal(false)
-                                        setForgotStatus({ loading: false, success: false, error: '' })
-                                        setForgotEmail('')
-                                        setForgotNewPassword('')
-                                        setForgotConfirmPassword('')
-                                    }}
-                                >
-                                    Back to Login
+                                <h3 id="forgot-title">Check your email</h3>
+                                <p>
+                                    If an account exists for <strong>{forgotEmail}</strong>, we have sent it a
+                                    temporary password. Sign in with it within 30 minutes, then choose a new
+                                    password. Can&apos;t find the email? Check your spam folder.
+                                </p>
+                                <button type="button" className="btn btn-primary" onClick={closeForgot}>
+                                    Back to sign in
                                 </button>
                             </div>
                         ) : (
-                            <form onSubmit={handleForgotPassword}>
-                                {forgotStatus.error && (
-                                    <div className="login-error">
-                                        <AlertCircle size={18} />
-                                        <span>{forgotStatus.error}</span>
+                            <>
+                                <div className="modal-header">
+                                    <div className="modal-icon-wrapper">
+                                        <Lock size={24} />
                                     </div>
-                                )}
-
-                                <div className="input-group">
-                                    <label htmlFor="forgot-email">Registered Email Address</label>
-                                    <div className="input-wrapper">
-                                        <Mail size={18} className="input-icon" />
-                                        <input
-                                            type="email"
-                                            id="forgot-email"
-                                            className="input"
-                                            placeholder="Enter your registered email"
-                                            value={forgotEmail}
-                                            onChange={(e) => setForgotEmail(e.target.value)}
-                                            required
-                                        />
-                                    </div>
+                                    <h2 id="forgot-title">Forgot your password?</h2>
+                                    <p>Enter the email you registered with. We&apos;ll email you a temporary password.</p>
                                 </div>
 
-                                <div className="input-group">
-                                    <label htmlFor="forgot-new-password">New Password</label>
-                                    <div className="input-wrapper">
-                                        <Lock size={18} className="input-icon" />
-                                        <input
-                                            type={showForgotNewPwd ? 'text' : 'password'}
-                                            id="forgot-new-password"
-                                            className="input"
-                                            placeholder="Minimum 8 characters"
-                                            value={forgotNewPassword}
-                                            onChange={(e) => setForgotNewPassword(e.target.value)}
-                                            required
-                                            minLength={8}
-                                        />
-                                        <button type="button" className="password-toggle"
-                                            onClick={() => setShowForgotNewPwd(v => !v)}
-                                            aria-label={showForgotNewPwd ? 'Hide password' : 'Show password'}>
-                                            {showForgotNewPwd ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
-                                    </div>
-                                </div>
+                                <form onSubmit={handleForgotPassword}>
+                                    {forgotStatus.error && (
+                                        <div className="login-error">
+                                            <AlertCircle size={18} />
+                                            <span>{forgotStatus.error}</span>
+                                        </div>
+                                    )}
 
-                                <div className="input-group">
-                                    <label htmlFor="forgot-confirm-password">Confirm New Password</label>
-                                    <div className="input-wrapper">
-                                        <Lock size={18} className="input-icon" />
-                                        <input
-                                            type={showForgotConfirmPwd ? 'text' : 'password'}
-                                            id="forgot-confirm-password"
-                                            className="input"
-                                            placeholder="Re-enter your new password"
-                                            value={forgotConfirmPassword}
-                                            onChange={(e) => setForgotConfirmPassword(e.target.value)}
-                                            required
-                                        />
-                                        <button type="button" className="password-toggle"
-                                            onClick={() => setShowForgotConfirmPwd(v => !v)}
-                                            aria-label={showForgotConfirmPwd ? 'Hide password' : 'Show password'}>
-                                            {showForgotConfirmPwd ? <EyeOff size={18} /> : <Eye size={18} />}
-                                        </button>
+                                    <div className="input-group">
+                                        <label htmlFor="forgot-email">Registered email address</label>
+                                        <div className="input-wrapper">
+                                            <Mail size={18} className="input-icon" />
+                                            <input
+                                                type="email"
+                                                id="forgot-email"
+                                                className="input"
+                                                placeholder="you@example.com"
+                                                value={forgotEmail}
+                                                onChange={(e) => setForgotEmail(e.target.value)}
+                                                autoComplete="email"
+                                                required
+                                            />
+                                        </div>
                                     </div>
-                                </div>
 
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary"
-                                    disabled={forgotStatus.loading}
-                                >
-                                    {forgotStatus.loading ? 'Saving...' : 'Set New Password'}
-                                </button>
-                            </form>
+                                    <button type="submit" className="btn btn-primary" disabled={forgotStatus.loading}>
+                                        {forgotStatus.loading ? 'Sending…' : 'Email me a new password'}
+                                    </button>
+                                </form>
+                                <p className="forgot-help">
+                                    No longer have that email? <Link to={edition.to('/contact')}>Contact the organisers</Link>
+                                </p>
+                            </>
                         )}
                     </div>
                 </div>

@@ -148,7 +148,8 @@ npm run account
 
 Paste the database connection string when asked (it stays hidden and isn't saved), then:
 1 creates a faculty account, 2 a coordinator account, 3 gives someone a new password,
-4 lists staff accounts. Each new password is random, shown once, and must be changed at
+4 lists staff accounts, 5 deletes an account (you type the email twice, with an extra warning
+for the last faculty account). Each new password is random, shown once, and must be changed at
 the first sign-in. Don't screenshot it: send it to the person privately.
 
 ## Forgot password

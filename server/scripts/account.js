@@ -1,6 +1,7 @@
 /**
  * Account tool for the organisers: create faculty and coordinator accounts,
- * reset a password, or list staff accounts, directly in the live database.
+ * reset a password, list staff accounts, or delete an account, directly in the
+ * live database.
  *
  * Run it from the project folder with:  npm run account
  * (scripts/account.mjs copies the server to a local folder, installs its
@@ -145,6 +146,35 @@ const resetPassword = async () => {
     showCredentials(user, password, 'Password reset');
 };
 
+const deleteAccount = async () => {
+    const email = (await ask('\nEmail of the account to delete: ')).toLowerCase();
+    const user = email && await User.findOne({ email });
+    if (!user) return console.log('No account has that email. Nothing was changed.\n');
+
+    console.log(`\nFound: ${user.role} "${user.name}" <${user.email}>`);
+    if (user.registrationId) console.log(`  Registration ID: ${user.registrationId}`);
+    console.log(`  Payment: ${user.paymentStatus}${user.razorpayPaymentId ? ` (${user.razorpayPaymentId})` : ''}`);
+    console.log(`  Created: ${user.createdAt ? user.createdAt.toISOString().slice(0, 10) : 'unknown'}`);
+
+    if (user.role === 'faculty' && await User.countDocuments({ role: 'faculty' }) === 1) {
+        console.log('  ⚠️  This is the ONLY faculty account. After deleting it, nobody can manage');
+        console.log('      the site until you create a faculty account again (option 1).');
+        if (!yes(await ask('  Delete the only faculty account anyway? (y/N): '))) {
+            return console.log('Not deleted. Nothing was changed.\n');
+        }
+    }
+    if (user.paymentStatus === 'completed' && user.role === 'participant') {
+        console.log('  ⚠️  This participant has PAID. Deleting removes their registration.');
+    }
+
+    console.log('\nThis cannot be undone.');
+    const confirm = (await ask(`Type the email again to delete this account: `)).toLowerCase();
+    if (confirm !== user.email) return console.log('Not deleted: the email did not match. Nothing was changed.\n');
+
+    await User.deleteOne({ _id: user._id });
+    console.log(`\nDeleted: ${user.role} "${user.name}" <${user.email}>\n`);
+};
+
 const listStaff = async () => {
     const staff = await User.find({ role: { $in: ['faculty', 'coordinator'] } })
         .select('name email role mustChangePassword')
@@ -199,15 +229,17 @@ const main = async () => {
         console.log('  2  Create a coordinator account');
         console.log('  3  Reset a password');
         console.log('  4  List staff accounts');
-        console.log('  5  Exit');
-        const choice = await ask('Choose 1-5: ');
+        console.log('  5  Delete an account');
+        console.log('  6  Exit');
+        const choice = await ask('Choose 1-6: ');
         try {
             if (choice === '1') await createAccount('faculty');
             else if (choice === '2') await createAccount('coordinator');
             else if (choice === '3') await resetPassword();
             else if (choice === '4') await listStaff();
-            else if (choice === '5' || choice === '' && inputClosed) break;
-            else console.log('Please type a number from 1 to 5.\n');
+            else if (choice === '5') await deleteAccount();
+            else if (choice === '6' || choice === '' && inputClosed) break;
+            else console.log('Please type a number from 1 to 6.\n');
         } catch (err) {
             console.log(`Something went wrong, nothing was saved: ${err.message}\n`);
         }

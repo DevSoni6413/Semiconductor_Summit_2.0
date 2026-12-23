@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -180,6 +180,10 @@ const userSchema = new mongoose.Schema({
     credentialsEmailFailedAt: {
         type: Date
     },
+    // Set while the welcome email waits in the background queue
+    credentialsEmailQueuedAt: {
+        type: Date
+    },
     createdAt: {
         type: Date,
         default: Date.now
@@ -192,16 +196,21 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 });
 
+// The dashboards list participants, newest first
+userSchema.index({ role: 1, createdAt: -1 });
+
 // Hash password before saving
 userSchema.pre('save', async function () {
     // Only hash if password is modified and exists
     if (!this.isModified('password') || !this.password) return;
 
     // Don't re-hash if already hashed (bcrypt hashes start with $2)
-    if (this.password.startsWith('$2')) return;
+    if (/^\$2[aby]\$\d{2}\$.{53}$/.test(this.password)) return;
 
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
+    // Passwords people choose get the full strength (10). A long random password from
+    // generatePassword() can't be guessed anyway, so registration uses 8, which is four
+    // times less work: it matters when hundreds of people register at once.
+    this.password = await bcrypt.hash(this.password, this.$locals.randomPassword ? 8 : 10);
 
     // Set password expiration date if rotation is enabled
     if (this.isModified('password') && this.passwordRotationDays > 0) {

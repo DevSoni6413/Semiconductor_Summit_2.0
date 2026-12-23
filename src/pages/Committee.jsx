@@ -221,7 +221,7 @@ const Committee = ({ edition = '2.0' }) => {
                         <h1>Organizing <span className="text-gradient">Committee</span></h1>
                         <p>
                             {is3
-                                ? 'The faculty and students organizing Semiconductor Summit 3.0, March 18-20, 2027.'
+                                ? 'The faculty and students organizing Semiconductor Summit 3.0, March 23-25, 2027.'
                                 : 'The faculty and students who planned and ran Semiconductor Summit 2.0.'}
                         </p>
                     </div>

@@ -2,19 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { sendContactEmail } = require('../services/emailService');
 
-// ── Rate limit: max 5 contact submissions per 15 min per IP ─────────────────
-const rateLimit = require('express-rate-limit');
-const contactLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 5,
-    message: { error: 'Too many messages sent. Please wait 15 minutes before trying again.' },
-    standardHeaders: true,
-    legacyHeaders: false
-});
+const { contactLimiters } = require('../middleware/limits');
 
 // POST /api/contact
 // Public — no auth required
-router.post('/', contactLimiter, async (req, res) => {
+router.post('/', contactLimiters, async (req, res) => {
     const { name, email, subject, message } = req.body;
 
     // ── Basic validation ──────────────────────────────────────────────────────

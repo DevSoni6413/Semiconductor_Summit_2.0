@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { google } = require('googleapis');
 const fs = require('fs');
 const path = require('path');
@@ -76,12 +77,16 @@ const sendWithRetry = async (mailOpts, maxAttempts = 3) => {
   // Local test environment: save the email as an HTML file instead of sending it
   if (process.env.EMAIL_DRY_RUN === 'true') {
     const outbox = process.env.EMAIL_OUTBOX_DIR || path.join(__dirname, '..', 'dev', 'outbox');
-    fs.mkdirSync(outbox, { recursive: true });
+    await fs.promises.mkdir(outbox, { recursive: true });
     const safeTo = String(mailOpts.to).replace(/[^a-z0-9@._-]/gi, '_');
     const file = path.join(outbox, `${Date.now()}-${safeTo}.html`);
-    fs.writeFileSync(file, mailOpts.html || '');
+    await fs.promises.writeFile(file, mailOpts.html || '');
     console.log(`✉️  [test] Email "${mailOpts.subject}" to ${mailOpts.to} saved to ${file}`);
     return true;
+  }
+  if (!emailReady()) {
+    console.warn(`⚠️  Email "${mailOpts.subject}" not sent: Gmail is not set up yet`);
+    return false;
   }
   let lastErr;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -276,11 +281,14 @@ const warningNote = (text) => `
   </table>`;
 
 // ── Generate password ───────────────────────────────────────────────────────
+// Three random groups of four that are easy to type, e.g. Hk7m-Qp2r-Wz9d
 const generatePassword = () => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  let pw = '';
-  for (let i = 0; i < 8; i++) pw += chars[Math.floor(Math.random() * chars.length)];
-  return pw;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const group = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('');
+  for (;;) {
+    const pw = `${group()}-${group()}-${group()}`;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw) && /\d/.test(pw)) return pw;
+  }
 };
 
 // ── Verify Gmail API ────────────────────────────────────────────────────────

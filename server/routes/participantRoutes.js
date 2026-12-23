@@ -11,7 +11,7 @@ router.get('/', authenticate, authorize('faculty', 'coordinator'), async (req, r
     try {
         const { event, page, limit } = req.query;
         const pageNum = Math.max(1, parseInt(page) || 1);
-        const limitNum = Math.min(1000, parseInt(limit) || 1000);
+        const limitNum = Math.min(5000, parseInt(limit) || 5000);
         let participants;
         let total = 0; // declared here so it's in scope for res.json() below
 
@@ -33,7 +33,8 @@ router.get('/', authenticate, authorize('faculty', 'coordinator'), async (req, r
                 const users = await User.find(filter)
                     .sort({ createdAt: -1 })
                     .skip((pageNum - 1) * limitNum)
-                    .limit(limitNum);
+                    .limit(limitNum)
+                    .lean();
                 participants = users.map(user => ({
                     id: user._id,
                     registrationId: user.registrationId || null,
@@ -91,7 +92,8 @@ router.get('/', authenticate, authorize('faculty', 'coordinator'), async (req, r
             const users = await User.find({ role: 'participant' })
                 .sort({ createdAt: -1 })
                 .skip((pageNum - 1) * limitNum)
-                .limit(limitNum);
+                .limit(limitNum)
+                    .lean();
             const registrations = await Registration.find().populate('event');
 
             participants = users.map(user => {

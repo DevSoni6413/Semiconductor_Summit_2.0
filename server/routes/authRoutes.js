@@ -1,38 +1,18 @@
-const crypto = require('crypto');
 const express = require('express');
-const bcrypt = require('bcryptjs');
-const rateLimit = require('express-rate-limit');
+const bcrypt = require('bcrypt');
 const router = express.Router();
 const User = require('../models/User');
 const { generateToken, authenticate } = require('../middleware/auth');
-const { emailReady, sendPasswordResetEmail } = require('../services/emailService');
+const { loginLimiter, forgotLimiters } = require('../middleware/limits');
+const { emailReady, generatePassword, sendPasswordResetEmail } = require('../services/emailService');
 
 const RESET_VALID_MINUTES = 30;
 const RESET_RESEND_AFTER_MS = 2 * 60 * 1000;   // one reset email per account every 2 minutes
 const RESET_FIELDS = '+resetPasswordHash +resetPasswordExpires +resetRequestedAt';
 const clearReset = { $unset: { resetPasswordHash: 1, resetPasswordExpires: 1, resetRequestedAt: 1 } };
 
-/** Random, easy-to-type password: three groups of four, e.g. Hk7m-Qp2r-Wz9d */
-const temporaryPassword = () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-    const group = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('');
-    for (;;) {
-        const pw = `${group()}-${group()}-${group()}`;
-        if (/[A-Z]/.test(pw) && /[a-z]/.test(pw) && /\d/.test(pw)) return pw;
-    }
-};
-
-// At most 5 reset requests per 15 minutes from one computer
-const forgotLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 5,
-    message: { error: 'Too many password reset requests. Please try again in 15 minutes.' },
-    standardHeaders: true,
-    legacyHeaders: false,
-});
-
 // Login
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
     try {
         const { email, password } = req.body;
 
@@ -99,7 +79,7 @@ router.get('/validate', authenticate, async (req, res) => {
 // for RESET_VALID_MINUTES, and the current password keeps working meanwhile, so
 // a request for someone else's email cannot lock them out. The reply is the same
 // whether or not the email has an account, so it reveals nothing.
-router.post('/forgot-password', forgotLimiter, async (req, res) => {
+router.post('/forgot-password', forgotLimiters, async (req, res) => {
     const SAFE_MESSAGE = `If an account exists for that email, we have sent a temporary password to it. It works for ${RESET_VALID_MINUTES} minutes.`;
     try {
         const email = String(req.body.email || '').trim().toLowerCase();
@@ -121,7 +101,7 @@ router.post('/forgot-password', forgotLimiter, async (req, res) => {
             return res.json({ message: SAFE_MESSAGE });
         }
 
-        const temp = temporaryPassword();
+        const temp = generatePassword();
         await User.updateOne({ _id: user._id }, {
             resetPasswordHash: await bcrypt.hash(temp, 10),
             resetPasswordExpires: new Date(Date.now() + RESET_VALID_MINUTES * 60 * 1000),

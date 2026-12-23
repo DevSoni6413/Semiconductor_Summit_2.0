@@ -117,15 +117,26 @@ Payments are checked with Razorpay itself, so a participant can only register wi
 | `pay_TESTOLD2025001` | Rejected: made before registration opened |
 | `pay_TESTUSD0000001` | Rejected: not in rupees |
 
-After 10 failed attempts in 15 minutes, registration is blocked for that computer.
+After 10 failed attempts in 15 minutes, registration is blocked for that email address
+(not for the whole network, so others on the same Wi-Fi can still register).
 Restarting the test environment resets this.
 
 The rules themselves have automated tests: `cd server` then
 `npx jest tests/paymentCheck.test.js`.
 
+## Crowd test
+
+With `npm run test-env` running, open a second terminal:
+
+- `npm run crowd-test`: 600 students register at the same moment
+- `npm run crowd-test -- 20 3`: 20 students, one every 3 seconds
+- `npm run crowd-clear`: delete those test students again
+
 ## Payment checks on the live server
 
-Before opening registration for real, set these on the server (Render > Environment):
+Before opening registration for real, move the Render service from Free to a paid plan with
+1 CPU and 2 GB: the Free plan (0.1 CPU, sleeps when idle) cannot serve hundreds of people
+registering at once. Then set these on the server (Render > Environment):
 
 | Setting | Value |
 |---------|-------|
@@ -160,12 +171,12 @@ Their current password keeps working until then, so nobody can lock someone else
 It needs email sending set up on the server (`EMAIL_USER`, `GMAIL_CLIENT_ID`,
 `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` on Render). Until then the popup asks
 people to contact the organisers, who can use `npm run account` (option 3).
-In the test environment, the email is saved in `server/dev/outbox/`.
+In the test environment, the email is saved in `%LOCALAPPDATA%\semicon-summit-test-emails`.
 
 ## Emails
 
 Nothing is sent. Every email the site would send (login details, password resets,
-announcements) is saved as an HTML file in `server/dev/outbox/`. Open one in a browser
+announcements) is saved as an HTML file in `%LOCALAPPDATA%\semicon-summit-test-emails`. Open one in a browser
 to see exactly what the participant would receive.
 
 ## What doesn't work locally

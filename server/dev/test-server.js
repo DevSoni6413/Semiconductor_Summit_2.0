@@ -5,7 +5,7 @@
  *   created fresh on every start and deleted on exit. The live database is
  *   never touched.
  * - Registration is open (REGISTRATION_OPEN=true) — only here.
- * - Emails are saved as HTML files in server/dev/outbox/ instead of being sent.
+ * - Emails are saved as HTML files in EMAIL_OUTBOX_DIR instead of being sent.
  * - Seeds the test accounts from ./test-accounts.js.
  */
 const http = require('http');
@@ -27,6 +27,13 @@ const startLoginHelper = (users) => {
     http.createServer(async (req, res) => {
         res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
         res.setHeader('Content-Type', 'application/json');
+        // npm run crowd-clear: removes the students made by npm run crowd-test
+        if (req.method === 'POST' && req.url === '/clear-crowd') {
+            const { deletedCount } = await require('../models/User')
+                .deleteMany({ role: 'participant', email: /^crowd-[a-z0-9]+-\d+@test\.local$/ });
+            res.end(JSON.stringify({ deleted: deletedCount }));
+            return;
+        }
         const who = decodeURIComponent((req.url || '').replace(/^\/login-as\//, '').split('?')[0]);
         const account = users.find(u => u.email === LOGIN_AS[who]);
         if (!account) {
@@ -126,7 +133,7 @@ const start = async () => {
     console.log('   Site:     http://localhost:5173');
     console.log('   Payments: fake Razorpay at http://localhost:3003/pay (no real money)');
     console.log('   Accounts: see TESTING.md (faculty, coordinator, participant)');
-    console.log('   Emails:   saved to server/dev/outbox/ instead of being sent');
+    console.log('   Emails:   saved to ' + (process.env.EMAIL_OUTBOX_DIR || 'server/dev/outbox/') + ' instead of being sent');
     console.log('   Open a dashboard already signed in (in another terminal, from the project folder):');
     for (const who of Object.keys(LOGIN_AS)) {
         console.log(`     npm run dash:${who}`);

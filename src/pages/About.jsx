@@ -54,7 +54,7 @@ const About = ({ edition = '2.0' }) => {
                     <h1>About the <span className="text-gradient">Summit</span></h1>
                     <p className="about-hero-subtitle">
                         {is3
-                            ? 'Semiconductor Summit 3.0 will be hosted by the V. T. Patel Department of Electronics & Communication Engineering, CSPIT, CHARUSAT on March 18-20, 2027.'
+                            ? 'Semiconductor Summit 3.0 will be hosted by the V. T. Patel Department of Electronics & Communication Engineering, CSPIT, CHARUSAT on March 23-25, 2027.'
                             : 'Semiconductor Summit 2.0 was hosted by the V. T. Patel Department of Electronics & Communication Engineering, CSPIT, CHARUSAT on March 17-19, 2026.'}
                     </p>
                 </header>
@@ -227,7 +227,7 @@ const About = ({ edition = '2.0' }) => {
                 {is3 ? (
                     <section className="about-cta">
                         <h2>Details Coming Soon</h2>
-                        <p>Events, speakers and the schedule for March 18-20, 2027 will be announced here.</p>
+                        <p>Events, speakers and the schedule for March 23-25, 2027 will be announced here.</p>
                         <Link to="/summit-3/contact" className="btn btn-primary btn-large">
                             Contact Us <ArrowRight size={18} />
                         </Link>

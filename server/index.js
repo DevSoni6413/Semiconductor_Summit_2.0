@@ -2,7 +2,6 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
 const multer = require('multer');
 const path = require('path');
@@ -23,6 +22,10 @@ const Event = require('./models/Event');
 const { generatePassword, sendCredentialsEmail, verifyEmailTransporter } = require('./services/emailService');
 const { authenticate, authorize } = require('./middleware/auth');
 const razorpay = require('./services/razorpayService');
+const { queueCredentialsEmail, markUnsentAsFailed, shutdown: finishEmails } = require('./services/emailQueue');
+const { nextRegistrationId, saveWithRegistrationId } = require('./services/registrationId');
+const { apiLimiter, authNetworkLimiter, registerLimiter, registerNetworkLimiter } = require('./middleware/limits');
+const { createSlots } = require('./utils/slots');
 const { checkPayment, MESSAGES: PAYMENT_MESSAGES } = require('./services/paymentCheck');
 
 // Route files
@@ -44,7 +47,9 @@ const PORT = process.env.PORT || 5000;
 app.set('trust proxy', 1);
 
 // Connect to MongoDB
-connectDB();
+connectDB()
+    .then(markUnsentAsFailed)   // welcome emails lost in a restart show up for faculty
+    .catch((err) => logger.error('Could not check for unsent welcome emails', { error: err.message }));
 
 // ==========================================
 // SECURITY MIDDLEWARE
@@ -102,25 +107,6 @@ app.use(cors({
     maxAge: 86400 // 24 hours
 }));
 
-// Rate limiting for authentication endpoints
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 20, // 20 requests per window per IP
-    message: { error: 'Too many authentication attempts, please try again in 15 minutes.' },
-    standardHeaders: true,
-    legacyHeaders: false,
-    skipSuccessfulRequests: true // Don't count successful logins
-});
-
-// Rate limiting for general API
-const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // 100 requests per window per IP
-    message: { error: 'Too many requests, please try again later.' },
-    standardHeaders: true,
-    legacyHeaders: false
-});
-
 // Webhook routes (must be before express.json() to handle raw body)
 app.use('/api/webhooks', webhookRoutes);
 
@@ -143,7 +129,7 @@ const receiptsDir = path.join(uploadsDir, 'receipts');
 // ==========================================
 // MOUNT ROUTE FILES
 // ==========================================
-app.use('/api/auth', authLimiter, authRoutes); // Rate limit auth routes
+app.use('/api/auth', authNetworkLimiter, authRoutes); // limits: middleware/limits.js
 app.use('/api', apiLimiter); // Rate limit all other API routes
 app.use('/api/users', userRoutes);
 app.use('/api/participants', participantRoutes);
@@ -182,25 +168,18 @@ const uploadReceipt = multer({
     }
 });
 
-// At most 10 failed registration attempts per 15 minutes from one address:
-// stops anyone from guessing payment IDs or hammering the Razorpay check
-const registerLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 10,
-    skipSuccessfulRequests: true,
-    message: { error: 'Too many registration attempts. Please wait 15 minutes and try again.' },
-    standardHeaders: true,
-    legacyHeaders: false,
-});
+// One receipt is read at a time: reading PDFs is the heaviest work the server does
+const pdfSlot = createSlots(1);
 
-app.post('/api/register', registerLimiter, uploadReceipt.single('pdfReceipt'), async (req, res) => {
-    // ── REGISTRATION CLOSED ──────────────────────────────────
-    // Closed on the live server. Only the local test environment (npm run test-env)
-    // sets REGISTRATION_OPEN=true so the full flow can be tried against a test database.
+// Closed on the live server unless REGISTRATION_OPEN=true. Checked before the upload.
+const registrationOpen = (req, res, next) => {
     if (process.env.REGISTRATION_OPEN !== 'true') {
         return res.status(403).json({ error: 'Registration is now closed. No new registrations are being accepted.' });
     }
+    next();
+};
 
+app.post('/api/register', registrationOpen, registerNetworkLimiter, uploadReceipt.single('pdfReceipt'), registerLimiter, async (req, res) => {
     try {
         const { name, email, phone, college, department, selectedEvents, paymentAmount, paymentId,
             studentId, universityEmail, yearOfStudy, eventChoices, gender } = req.body;
@@ -229,7 +208,7 @@ app.post('/api/register', registerLimiter, uploadReceipt.single('pdfReceipt'), a
         const existingUser = await User.findOne({ email: email.toLowerCase() });
         if (existingUser) {
             removeUpload();
-            return res.status(400).json({ error: 'Email already registered. If you have already submitted, please wait for payment confirmation.' });
+            return res.status(400).json({ error: 'Email already registered. If this was you, your password is in your email, or use Forgot Password on the sign-in page.' });
         }
 
         const existingPayment = await User.findOne({ razorpayPaymentId: normalizedPaymentId });
@@ -278,22 +257,10 @@ app.post('/api/register', registerLimiter, uploadReceipt.single('pdfReceipt'), a
         } else {
             // PDF path: extract text and verify payment ID is present
             try {
-                await new Promise(resolve => setTimeout(resolve, 100));
-
-                let dataBuffer;
-                let retries = 3;
-                while (retries > 0) {
-                    try {
-                        dataBuffer = fs.readFileSync(pdfFile.path);
-                        break;
-                    } catch (readError) {
-                        retries--;
-                        if (retries === 0) throw readError;
-                        await new Promise(resolve => setTimeout(resolve, 200));
-                    }
-                }
-
-                const pdfData = await pdfParse(dataBuffer);
+                // A fresh copy for each receipt: small files share one block of memory in
+                // Node, and the PDF reader could otherwise read another person's receipt
+                const pdfData = await pdfSlot(async () =>
+                    pdfParse(new Uint8Array(await fs.promises.readFile(pdfFile.path))));
                 pdfText = pdfData.text;
                 logger.debug('PDF text extracted', { length: pdfText.length });
 
@@ -348,70 +315,21 @@ app.post('/api/register', registerLimiter, uploadReceipt.single('pdfReceipt'), a
             paidAt: payment.created_at ? new Date(payment.created_at * 1000) : undefined,
             paymentScreenshot: `/uploads/receipts/${pdfFile.filename}`,
             password: password,
-            verifiedAt: new Date()
+            verifiedAt: new Date(),
+            credentialsEmailQueuedAt: new Date()
         });
 
-        await user.save();
+        user.$locals.randomPassword = true;   // see models/User.js
+        // Saved together with its registration ID (SS26-001, SS26-002, …)
+        await saveWithRegistrationId(user);
 
-        // ── Auto-assign sequential registration ID (SS26-001, SS26-002, …) ──────
-        // Retry loop: if two concurrent registrations pick the same number,
-        // MongoDB’s unique sparse index throws code 11000 and we pick the next one.
-        let idAssigned = false;
-        for (let attempt = 1; attempt <= 5 && !idAssigned; attempt++) {
-            try {
-                if (attempt > 1) await new Promise(r => setTimeout(r, 60 * attempt));
-                const lastUser = await User.findOne(
-                    { role: 'participant', registrationId: { $exists: true, $ne: null } },
-                    { registrationId: 1 },
-                    { sort: { registrationId: -1 } }
-                );
-                let nextNum = 1;
-                if (lastUser?.registrationId) {
-                    const match = lastUser.registrationId.match(/SS26-(\d+)/);
-                    if (match) nextNum = parseInt(match[1], 10) + 1;
-                }
-                user.registrationId = `SS26-${String(nextNum).padStart(3, '0')}`;
-                await user.save();
-                idAssigned = true;
-                logger.info('Registration ID assigned', { registrationId: user.registrationId, userId: user._id, attempt });
-            } catch (idError) {
-                if (idError.code === 11000) {
-                    // Another concurrent request grabbed this number — retry with higher
-                    logger.warn('registrationId collision on attempt ' + attempt, { userId: user._id });
-                    continue;
-                }
-                logger.error('Failed to assign registrationId', { error: idError.message, userId: user._id });
-                break; // non-duplicate error — give up
-            }
-        }
-        if (!idAssigned) {
-            logger.error('Could not assign registrationId after 5 attempts — backfill needed', { userId: user._id });
-        }
-
-        // Send email — with retry (3 attempts, exponential back-off)
-        // Awaited so we can mark success/failure on the user record
-        let emailSent = false;
-        try {
-            emailSent = await sendCredentialsEmail(user, password);
-        } catch (emailError) {
-            // sendCredentialsEmail already retries internally; this catch is a final safety net
-            logger.error('Credentials email failed after all retries', { error: emailError.message, userId: user._id });
-        }
-
-        // Persist email delivery status so faculty dashboard can surface failures
-        try {
-            user.credentialsEmailSent = emailSent;
-            if (!emailSent) user.credentialsEmailFailedAt = new Date();
-            await user.save();
-        } catch (saveErr) {
-            logger.error('Failed to persist email status on user', { error: saveErr.message, userId: user._id });
-        }
+        // Emailed in the background: the password is also shown on screen right away
+        queueCredentialsEmail(user, password);
 
         logger.info('User registered and auto-approved', {
             userId: user._id,
             email: user.email,
-            registrationId: user.registrationId,
-            credentialsEmailSent: emailSent
+            registrationId: user.registrationId
         });
 
         res.status(201).json({
@@ -555,31 +473,15 @@ app.post('/api/admin/backfill-registration-ids', authenticate, authorize('facult
             return res.json({ message: 'All participants already have registration IDs.', assigned: 0 });
         }
 
-        // Find the current highest assigned sequence number
-        const lastAssigned = await User.findOne(
-            { role: 'participant', registrationId: { $exists: true, $ne: null } },
-            { registrationId: 1 },
-            { sort: { registrationId: -1 } }
-        );
-
-        let nextNum = 1;
-        if (lastAssigned?.registrationId) {
-            const match = lastAssigned.registrationId.match(/SS26-(\d+)/);
-            if (match) nextNum = parseInt(match[1], 10) + 1;
-        }
-
-        const updates = [];
         for (const user of unassigned) {
-            user.registrationId = `SS26-${String(nextNum).padStart(3, '0')}`;
-            updates.push(user.save());
-            nextNum++;
+            user.registrationId = await nextRegistrationId();
+            await user.save();
         }
-        await Promise.all(updates);
 
         res.json({
             message: `Assigned registration IDs to ${unassigned.length} participants.`,
             assigned: unassigned.length,
-            range: `SS26-${String(nextNum - unassigned.length).padStart(3, '0')} → SS26-${String(nextNum - 1).padStart(3, '0')}`
+            range: `${unassigned[0].registrationId} → ${unassigned.at(-1).registrationId}`
         });
     } catch (error) {
         logger.error('Backfill error:', error);
@@ -646,33 +548,7 @@ app.post('/api/admin/add-participant', authenticate, authorize('faculty'), async
             verifiedAt: new Date(),
             verifiedBy: req.user._id,
         });
-        await user.save();
-
-        // ── Auto-assign SS26-XXX registration ID (with collision retry) ────
-        let idAssigned = false;
-        for (let attempt = 1; attempt <= 5 && !idAssigned; attempt++) {
-            try {
-                if (attempt > 1) await new Promise(r => setTimeout(r, 60 * attempt));
-                const lastUser = await User.findOne(
-                    { role: 'participant', registrationId: { $exists: true, $ne: null } },
-                    { registrationId: 1 },
-                    { sort: { registrationId: -1 } }
-                );
-                let nextNum = 1;
-                if (lastUser?.registrationId) {
-                    const match = lastUser.registrationId.match(/SS26-(\d+)/);
-                    if (match) nextNum = parseInt(match[1], 10) + 1;
-                }
-                user.registrationId = `SS26-${String(nextNum).padStart(3, '0')}`;
-                await user.save();
-                idAssigned = true;
-                logger.info('Manual add — Registration ID assigned', { registrationId: user.registrationId, userId: user._id, addedBy: req.user.email });
-            } catch (idError) {
-                if (idError.code === 11000) continue; // collision — retry
-                logger.error('Manual add — Failed to assign registrationId', { error: idError.message });
-                break;
-            }
-        }
+        await saveWithRegistrationId(user);
 
         // ── Send credentials email ─────────────────────────────────────────
         let emailSent = false;
@@ -763,11 +639,20 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 // Start server
 // HOST is unset on the live server (listens normally); the local test environment
 // sets 127.0.0.1 so it is reachable from this computer only
-app.listen(PORT, process.env.HOST, () => {
+// backlog: how many new connections may wait at once during a rush
+const server = app.listen({ port: PORT, host: process.env.HOST, backlog: 4096 }, () => {
     logger.info(`Server running on http://localhost:${PORT}`);
     logger.info(`Uploads directory: ${uploadsDir}`);
     logger.info('Database: MongoDB');
     logger.info(`Cloudinary: ${process.env.CLOUDINARY_CLOUD_NAME ? 'Configured' : 'Not configured'}`);
     // Verify SMTP on startup so email failures show in logs immediately
     verifyEmailTransporter();
+});
+
+// Render stops the old server on every deploy or restart: finish what is in progress
+process.on('SIGTERM', async () => {
+    logger.info('Stopping: finishing open requests and welcome emails');
+    server.close();
+    await finishEmails(20000).catch((err) => logger.error('Shutdown error', { error: err.message }));
+    process.exit(0);
 });

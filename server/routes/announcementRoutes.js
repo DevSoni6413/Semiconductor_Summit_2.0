@@ -3,6 +3,7 @@ const router = express.Router();
 const Announcement = require('../models/Announcement');
 const User = require('../models/User');
 const { authenticate, authorize } = require('../middleware/auth');
+const { queueBulk } = require('../services/emailQueue');
 const { sendAnnouncementEmail } = require('../services/emailService');
 
 // ── helper: build MongoDB filter for a targetEvent key ─────────────────────
@@ -63,23 +64,23 @@ router.post('/', authenticate, authorize('coordinator', 'faculty'), async (req, 
         await announcement.save();
         await announcement.populate('postedBy', 'name role');
 
-        // Optionally email participants
-        let emailSentCount = 0;
+        // Optionally email participants, in the background (about 55 a minute);
+        // the number sent is saved on the announcement when they are done
+        let emailQueuedCount = 0;
         if (sendEmail) {
             const filter = { role: 'participant', ...eventFilter(targetEvent) };
-            const recipients = await User.find(filter, 'name email');
-            // Send in batches to avoid rate-limits; fire-and-forget but track count
-            const results = await Promise.allSettled(
-                recipients.map(u => sendAnnouncementEmail(u, { title, content, targetEvent }))
-            );
-            emailSentCount = results.filter(r => r.status === 'fulfilled' && r.value).length;
-            announcement.emailSentCount = emailSentCount;
-            await announcement.save();
-            console.log(`📣 Announcement emailed: ${emailSentCount}/${recipients.length} sent`);
+            const recipients = await User.find(filter, 'name email').lean();
+            emailQueuedCount = recipients.length;
+            queueBulk(recipients, (u) => sendAnnouncementEmail(u, { title, content, targetEvent }))
+                .then((emailSentCount) => {
+                    console.log(`📣 Announcement emailed: ${emailSentCount}/${recipients.length} sent`);
+                    return Announcement.updateOne({ _id: announcement._id }, { emailSentCount });
+                })
+                .catch((err) => console.error('Announcement email count not saved:', err.message));
         }
 
         console.log(`📢 New Announcement: ${title}`);
-        res.status(201).json({ ...announcement.toObject(), emailSentCount });
+        res.status(201).json({ ...announcement.toObject(), emailQueuedCount });
     } catch (error) {
         console.error('Create announcement error:', error);
         res.status(500).json({ error: 'Server error' });

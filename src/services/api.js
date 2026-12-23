@@ -30,6 +30,20 @@ api.interceptors.request.use((config) => {
     return Promise.reject(error)
 })
 
+// During a rush a request can fail for a moment. Loading data and signing in are safe
+// to repeat, so try those again (up to 3 times) before showing an error.
+const RETRY_STATUS = [502, 503, 504]
+api.interceptors.response.use(undefined, async (error) => {
+    const { config, response, code } = error
+    const safe = config && (config.method === 'get' || config.url === '/auth/login')
+    const brief = response ? RETRY_STATUS.includes(response.status) : code === 'ERR_NETWORK'
+    const tries = config?.retries || 0
+    if (!safe || !brief || tries >= 3) return Promise.reject(error)
+    config.retries = tries + 1
+    await new Promise((resolve) => setTimeout(resolve, 700 * 2 ** tries + Math.random() * 700))
+    return api(config)
+})
+
 // Response interceptor for auth errors
 api.interceptors.response.use(
     (response) => response,

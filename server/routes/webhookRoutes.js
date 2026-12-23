@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
 const User = require('../models/User');
-const { generatePassword, sendCredentialsEmail } = require('../services/emailService');
+const { generatePassword } = require('../services/emailService');
+const { queueCredentialsEmail } = require('../services/emailQueue');
 const { checkPayment } = require('../services/paymentCheck');
 
 /**
@@ -90,14 +91,14 @@ router.post('/razorpay', express.raw({ type: 'application/json' }), async (req, 
             user.razorpayOrderId = payment.order_id || null;
             user.paymentAmount = amount / 100; // Convert paise to rupees
             user.verifiedAt = new Date();
+            user.credentialsEmailQueuedAt = new Date();
 
             await user.save();
 
-            // Send credentials email
-            const emailSent = await sendCredentialsEmail(user, password);
+            // Emailed in the background, so Razorpay gets its answer in time
+            queueCredentialsEmail(user, password);
 
             console.log(`✅ User auto-approved: ${user.name} (${user.email})`);
-            console.log(`📧 Credentials email sent: ${emailSent}`);
 
             return res.status(200).json({
                 received: true,

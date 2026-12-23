@@ -11,6 +11,8 @@
     "server": "cd server && npm start",
     "test-env": "node scripts/test-env.mjs",
     "account": "node scripts/account.mjs",
+    "crowd-test": "node scripts/crowd-test.mjs",
+    "crowd-clear": "node scripts/crowd-test.mjs clear",
     "test-env:keep": "node scripts/test-env.mjs --keep",
     "dash:male": "node scripts/open-dashboard.mjs male",
     "dash:female": "node scripts/open-dashboard.mjs female",

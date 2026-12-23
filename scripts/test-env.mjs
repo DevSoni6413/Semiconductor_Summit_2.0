@@ -23,7 +23,9 @@ import { openInBrowser } from './open-url.mjs';
 const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summit-test-env');
 const SKIP = new Set(['node_modules', '.git', 'dist', '.claude', 'uploads', 'outbox', 'coverage']);
-const OUTBOX = path.join(PROJECT, 'server', 'dev', 'outbox');
+// Not in the project: writing there goes through Google Drive, which can freeze the
+// test server for many seconds when a lot of emails are saved
+const OUTBOX = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summit-test-emails');
 // npm run test-env -- --keep: reuse the test database between restarts (outside the
 // working copy, which is refreshed on every start)
 const KEEP_DB = process.argv.includes('--keep')

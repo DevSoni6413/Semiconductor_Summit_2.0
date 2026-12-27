@@ -26,7 +26,8 @@ const until = async (check) => {
 
 beforeAll(async () => {
     mongo = await MongoMemoryServer.create();
-    await mongoose.connect(mongo.getUri('rush'));
+    // Jest can't run the database driver's own import('os'), so hand it the module
+    await mongoose.connect(mongo.getUri('rush'), { runtimeAdapters: { os: require('os') } });
     await User.init();
 }, 60000);
 afterAll(async () => { await mongoose.disconnect(); await mongo.stop(); });

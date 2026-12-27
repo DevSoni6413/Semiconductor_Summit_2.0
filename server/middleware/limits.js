@@ -65,7 +65,10 @@ const registerNetworkLimiter = limiter(2000, REGISTER_MESSAGE, { skipSuccessfulR
 const CONTACT_MESSAGE = 'Too many messages sent. Please wait 15 minutes before trying again.';
 const contactLimiters = [limiter(100, CONTACT_MESSAGE), limiter(5, CONTACT_MESSAGE, { keyGenerator: ipAndEmail })];
 
+// Faculty sign-up with Google: 100 per network (nothing is emailed until Google confirms)
+const facultySignupLimiter = limiter(100, 'Too many tries. Please wait 15 minutes and try again.');
+
 module.exports = {
     apiLimiter, loginLimiter, authNetworkLimiter, forgotLimiters,
-    registerLimiter, registerNetworkLimiter, contactLimiters,
+    registerLimiter, registerNetworkLimiter, contactLimiters, facultySignupLimiter,
 };

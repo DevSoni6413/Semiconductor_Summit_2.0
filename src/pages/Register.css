@@ -1945,3 +1945,55 @@ select.input option {
     background-color: var(--c-ink-2);
     color: var(--c-cream);
 }
+
+/* ── 3.0 sign-up: participant or faculty ─────────────────── */
+.signup-choice-question {
+    margin: 0 0 1.5rem;
+    font-size: 1.35rem;
+    text-align: center;
+}
+
+.signup-choice {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 1.25rem;
+}
+
+.signup-choice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.75rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.signup-choice-card:hover,
+.signup-choice-card:focus-visible {
+    border-color: #F6CF4E;
+    transform: translateY(-3px);
+}
+
+.signup-choice-card > svg { color: #F6CF4E; }
+.signup-choice-card strong { font-size: 1.2rem; }
+.signup-choice-card span { flex: 1; line-height: 1.55; color: var(--text-secondary); }
+
+.signup-choice-card em {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-style: normal;
+    font-weight: 600;
+    color: #F6CF4E;
+}
+
+.faculty-signup-submit { width: 100%; margin-top: 1.75rem; justify-content: center; }
+.faculty-signup .step-heading > svg { color: #F6CF4E; }
+.faculty-signup .step-description strong { color: var(--text-primary); overflow-wrap: anywhere; }
+.faculty-signup-wait { margin: 1rem 0 0; text-align: center; color: var(--text-secondary); }
+
+.google-button { display: flex; justify-content: center; min-height: 44px; color-scheme: light; }

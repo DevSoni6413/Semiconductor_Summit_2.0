@@ -70,7 +70,7 @@ const pass = ({ top = '', email, password }) => table(`
   <tr><td style="padding:0 26px;"><div style="border-top:2px dashed #2B5A45;font-size:0;line-height:0;">&nbsp;</div></td></tr>` : ''}
   <tr><td class="pad" style="padding:${top ? 20 : 26}px 26px 10px;">
     ${table(`${passRow('Sign in with this email', email, { size: 16 })}
-    ${passRow('Temporary password', password, { mono: true, size: 23, color: C.gold })}`)}
+    ${password ? passRow('Temporary password', password, { mono: true, size: 23, color: C.gold }) : ''}`)}
   </td></tr>`, { bg: C.darkSoft, style: 'border-radius:14px;margin:0 0 26px;' });
 
 const layout = ({ preview, content }) => `<!DOCTYPE html>
@@ -171,7 +171,7 @@ const STAFF = {
   coordinator: { title: 'Coordinator', can: ['Post announcements', 'Upload photos to the gallery', 'Upload documents'] },
 };
 
-/** A new faculty or coordinator account, made by faculty on the dashboard. */
+/** A new faculty or coordinator account. `password` only if it was made for them on the dashboard. */
 const staffWelcome = (user, password) => {
   const { title, can } = STAFF[user.role];
   const top = table(`<tr>
@@ -184,7 +184,7 @@ const staffWelcome = (user, password) => {
       preview: 'Your sign-in details for the summit dashboard are inside.',
       content: `
         ${heading(`${title} account`, `Welcome to the team, ${esc(user.name)}`)}
-        ${paragraph(`Your ${title.toLowerCase()} account for <strong style="color:${C.ink};">${SUMMIT.name}</strong> is ready. Sign in with the details below, and then choose your own password.`)}
+        ${paragraph(`Your ${title.toLowerCase()} account for <strong style="color:${C.ink};">${SUMMIT.name}</strong> is ready. ${password ? 'Sign in with the details below, and then choose your own password.' : 'Sign in with this email and the password you chose.'}`)}
         ${pass({ top, email: user.email, password })}
         ${button(SUMMIT.login, 'Sign in')}
         ${sectionTitle('What you can do')}
@@ -192,8 +192,8 @@ const staffWelcome = (user, password) => {
         ${note(`<strong style="color:${C.ink};">Please keep this email private.</strong> If you didn't expect it, write to us.`)}`,
     }),
     text: plain([`Welcome to the team, ${user.name}`, '', `Your ${title.toLowerCase()} account for ${SUMMIT.name} is ready.`, '',
-      `Email: ${user.email}`, `Temporary password: ${password}`, `Sign in: ${SUMMIT.login}`, '',
-      'What you can do:', ...can.map((c) => `- ${c}`), '', 'Choose your own password after you sign in.']),
+      `Email: ${user.email}`, password ? `Temporary password: ${password}` : null, `Sign in: ${SUMMIT.login}`, '',
+      'What you can do:', ...can.map((c) => `- ${c}`), password ? '' : null, password ? 'Choose your own password after you sign in.' : null]),
   };
 };
 

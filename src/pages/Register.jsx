@@ -10,6 +10,7 @@ import api from '../services/api';
 import { editionColor, useEdition } from '../lib/edition';
 import SlideCommit from '../components/reactbits/SlideCommit';
 import ParticleField from '../components/ParticleField';
+import FacultySignup, { SignupChoice } from '../components/FacultySignup';
 import './Register.css';
 
 // Registration stays closed on the live site. Only the local test environment
@@ -52,7 +53,13 @@ const INITIAL_FORM = {
 
 const Register = () => {
     const edition = useEdition();
-    if (isRegistrationOpen(edition)) return <RegisterForm />;
+    const [params] = useSearchParams();
+    if (isRegistrationOpen(edition)) {
+        // 3.0 first asks who is joining. Any other link (e.g. coming back from paying) is a participant's
+        if (edition.is3 && params.get('as') === 'faculty') return <FacultySignup />;
+        if (edition.is3 && params.size === 0) return <SignupChoice />;
+        return <RegisterForm />;
+    }
 
     // ── REGISTRATION CLOSED ──────────────────────────────────
     return (

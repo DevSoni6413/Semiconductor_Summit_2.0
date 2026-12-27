@@ -155,6 +155,11 @@ Faculty and coordinators can't sign up on the website. A signed-in faculty membe
 on the dashboard: **User Management → Add Faculty / Coordinator**. The website emails them a
 temporary password, which they change at the first sign-in.
 
+Faculty can also sign up on `/summit-3/register` with their college Google account, while
+registration is open. No approval is needed: Google proves whose account it is, and student and
+personal accounts are refused. The test site uses the real Google page too; only the automated
+tests use a pretend one (`server/dev/fake-google.js`).
+
 For the very first faculty account, or if nobody can sign in, use the account tool (it sends
 no email):
 

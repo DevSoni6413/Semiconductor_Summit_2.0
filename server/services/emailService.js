@@ -161,7 +161,7 @@ const deliver = async (what, to, email) => {
 const sendCredentialsEmail = (user, password) =>
   deliver('Welcome', user.email, templates.welcome(user, password));
 
-/** A new faculty or coordinator account, with its first password. */
+/** A new faculty or coordinator account. No password when they chose their own (Google sign-up). */
 const sendStaffWelcomeEmail = (user, password) =>
   deliver('Staff welcome', user.email, templates.staffWelcome(user, password));
 

@@ -31,6 +31,7 @@ const { checkPayment, MESSAGES: PAYMENT_MESSAGES } = require('./services/payment
 // Route files
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const facultySignupRoutes = require('./routes/facultySignupRoutes');
 const participantRoutes = require('./routes/participantRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
@@ -132,6 +133,7 @@ const receiptsDir = path.join(uploadsDir, 'receipts');
 app.use('/api/auth', authNetworkLimiter, authRoutes); // limits: middleware/limits.js
 app.use('/api', apiLimiter); // Rate limit all other API routes
 app.use('/api/users', userRoutes);
+app.use('/api/faculty-signup', facultySignupRoutes);
 app.use('/api/participants', participantRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/announcements', announcementRoutes);

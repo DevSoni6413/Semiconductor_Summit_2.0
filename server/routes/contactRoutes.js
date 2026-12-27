@@ -14,6 +14,10 @@ router.post('/', contactLimiters, async (req, res) => {
         return res.status(400).json({ error: 'All fields (name, email, subject, message) are required.' });
     }
 
+    if ([name, email, subject, message].some((field) => typeof field !== 'string')) {
+        return res.status(400).json({ error: 'Please fill in the form with text only.' });
+    }
+
     // Simple email format check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {

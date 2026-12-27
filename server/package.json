@@ -28,7 +28,6 @@
         "jsonwebtoken": "^9.0.2",
         "mongoose": "^9.1.6",
         "multer": "^2.5.0",
-        "nodemailer": "^8.0.1",
         "pdf-parse": "^1.1.1",
         "winston": "^3.19.0"
     },

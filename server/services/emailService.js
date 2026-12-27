@@ -27,8 +27,17 @@ if (GMAIL_REFRESH_TOKEN) {
 const gmail = google.gmail({ version: 'v1', auth: oAuth2Client });
 
 // ── RFC 2047 — encode non-ASCII subjects so they don't garble ───────────────
-const encodeSubject = (s) =>
-  /^[\x00-\x7F]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s).toString('base64')}?=`;
+// Line breaks are removed first: in a subject they could add extra recipients
+const encodeSubject = (text) => {
+  const s = String(text).replace(/[\x00-\x1F\x7F]+/g, ' ');
+  return /^[\x20-\x7E]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s).toString('base64')}?=`;
+};
+
+// Every email goes to exactly one plain address ("a@x.com,b@y.com" would reach two people)
+const isOneAddress = (to) => /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+$/.test(String(to));
+
+// ── What people typed is shown as text, never as HTML ───────────────────────
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // ── Build raw RFC-2822 email and base64url-encode it ────────────────────────
 // HTML body is base64-encoded (most reliable with Gmail API — prevents styling strip)
@@ -74,6 +83,10 @@ const sendMail = async ({ to, subject, html }) => {
 // ── Retry wrapper — up to 3 attempts with exponential back-off ───────────────
 // Delays: 1 s → 2 s → 4 s  (covers transient Gmail API / network blips)
 const sendWithRetry = async (mailOpts, maxAttempts = 3) => {
+  if (!isOneAddress(mailOpts.to)) {
+    console.error('❌ Email not sent: the recipient is not a single valid address');
+    return false;
+  }
   // Local test environment: save the email as an HTML file instead of sending it
   if (process.env.EMAIL_DRY_RUN === 'true') {
     const outbox = process.env.EMAIL_OUTBOX_DIR || path.join(__dirname, '..', 'dev', 'outbox');
@@ -227,7 +240,7 @@ const credentialBox = (label, value, mono = true) => `
         <p style="margin:0 0 4px;font-family:Arial,sans-serif;font-size:11px;font-weight:600;
           color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">${label}</p>
         <p class="credential-val" style="margin:0;font-family:${mono ? "'Courier New',Courier,monospace" : 'Arial,sans-serif'};
-          font-size:17px;font-weight:700;color:#0f172a;word-break:break-all;">${value}</p>
+          font-size:17px;font-weight:700;color:#0f172a;word-break:break-all;">${escapeHtml(value)}</p>
       </td>
     </tr>
   </table>`;
@@ -263,7 +276,7 @@ const sectionCard = (headerLabel, bodyHtml, accentColor = '#2563eb') => `
 
 const greeting = (name) =>
   `<h2 style="margin:0 0 12px;font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#0f172a;">
-      Hello, ${name}!
+      Hello, ${escapeHtml(name)}!
     </h2>`;
 
 const bodyText = (text) =>
@@ -328,7 +341,7 @@ const sendCredentialsEmail = async (user, password) => {
   if (ec.treasureHunt) tags.push('Silicon Jackpot');
   if (ec.silentGallery) tags.push('Silicon Ideas Gallery');
   if (tags.length === 0 && user.selectedEvents?.length > 0) {
-    user.selectedEvents.forEach(e => tags.push(e));
+    user.selectedEvents.forEach(e => tags.push(escapeHtml(e)));
   }
   const tagHtml = tags.length > 0
     ? tags.map(t => `<span class="event-tag" style="display:inline-block;margin:4px 4px 0 0;padding:6px 12px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:99px;font-family:Arial,sans-serif;font-size:13px;font-weight:500;">${t}</span>`).join('')
@@ -379,7 +392,7 @@ const sendRejectionEmail = async (user, reason) => {
 
       ${sectionCard('Reason for Rejection', `
         <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;color:#991b1b;line-height:1.7;">
-          ${reason || 'Payment verification failed. Please ensure the Razorpay Payment ID is correct and the receipt is valid.'}
+          ${escapeHtml(reason) || 'Payment verification failed. Please ensure the Razorpay Payment ID is correct and the receipt is valid.'}
         </p>
       `, '#ef4444')}
 
@@ -473,7 +486,7 @@ const sendPasswordChangedEmail = async (user) => {
 const sendAnnouncementEmail = async (user, { title, content, targetEvent }) => {
   const audienceNote = targetEvent
     ? `<p style="margin:0 0 12px;font-family:Arial,sans-serif;font-size:13px;
-        color:#94a3b8;">This message is for participants registered for: <strong style="color:#a78bfa;">${targetEvent}</strong></p>`
+        color:#94a3b8;">This message is for participants registered for: <strong style="color:#a78bfa;">${escapeHtml(targetEvent)}</strong></p>`
     : '';
 
   const contentHtml = `
@@ -481,12 +494,12 @@ const sendAnnouncementEmail = async (user, { title, content, targetEvent }) => {
       ${audienceNote}
       ${bodyText(`You have a new announcement from <strong>Semiconductor Summit 2.0</strong>:`)}
 
-      ${sectionCard(title, `
+      ${sectionCard(escapeHtml(title), `
         <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation">
           <tr>
             <td style="padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
               <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;color:#0f172a;
-                line-height:1.7;white-space:pre-wrap;">${content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                line-height:1.7;white-space:pre-wrap;">${escapeHtml(content)}</p>
             </td>
           </tr>
         </table>
@@ -530,14 +543,14 @@ const sendContactEmail = async ({ name, email, subject, message }) => {
             <p style="margin:0 0 4px;font-family:Arial,sans-serif;font-size:11px;font-weight:600;
               color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">Message</p>
             <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;color:#0f172a;
-              line-height:1.6;white-space:pre-wrap;">${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+              line-height:1.6;white-space:pre-wrap;">${escapeHtml(message)}</p>
           </td>
         </tr>
       </table>
     `, '#22c55e')}
 
     <p style="margin:0;font-family:Arial,sans-serif;font-size:13px;color:#94a3b8;text-align:center;">
-      Reply directly to <strong>${email}</strong> to respond to this inquiry.
+      Reply directly to <strong>${escapeHtml(email)}</strong> to respond to this inquiry.
     </p>
   `;
 

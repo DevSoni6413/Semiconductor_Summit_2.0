@@ -78,6 +78,7 @@ const start = async () => {
         JWT_EXPIRES_IN: '7d',
         REGISTRATION_OPEN: 'true',
         EMAIL_DRY_RUN: 'true',
+        EMAIL_USER: 'summit@test.local', // the contact form's messages go here
         REGISTRATION_FEE: '299',
         FRONTEND_URL: 'http://localhost:5173',
         // Payments are checked against a fake Razorpay (server/dev/fake-razorpay.js)

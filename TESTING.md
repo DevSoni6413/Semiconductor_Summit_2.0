@@ -151,7 +151,12 @@ payments). Without the webhook secret, the Razorpay webhook is ignored.
 
 ## Faculty and coordinator accounts (live database)
 
-Faculty and coordinators can't sign up on the website. Create their accounts with:
+Faculty and coordinators can't sign up on the website. A signed-in faculty member adds them
+on the dashboard: **User Management → Add Faculty / Coordinator**. The website emails them a
+temporary password, which they change at the first sign-in.
+
+For the very first faculty account, or if nobody can sign in, use the account tool (it sends
+no email):
 
 ```
 npm run account

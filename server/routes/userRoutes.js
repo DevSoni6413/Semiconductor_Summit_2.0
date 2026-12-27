@@ -1,12 +1,16 @@
 const express = require('express');
 const router = express.Router();
+
+// Accounts are managed by faculty only. A coordinator who could change roles or reset
+// passwords could make themselves faculty.
 const User = require('../models/User');
 const Event = require('../models/Event');
 const Registration = require('../models/Registration');
 const { authenticate, authorize } = require('../middleware/auth');
+const { generatePassword, isOneAddress, sendPasswordResetEmail, sendStaffWelcomeEmail } = require('../services/emailService');
 
 // Get all users (Faculty only)
-router.get('/', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+router.get('/', authenticate, authorize('faculty'), async (req, res) => {
     try {
         const { role } = req.query;
         let query = {};
@@ -23,9 +27,58 @@ router.get('/', authenticate, authorize('faculty', 'coordinator'), async (req, r
     }
 });
 
-// Get single user
+// Create a faculty or coordinator account and email them their sign-in details (faculty only)
+router.post('/staff', authenticate, authorize('faculty'), async (req, res) => {
+    try {
+        const text = (value) => (typeof value === 'string' ? value.trim() : '');
+        const name = text(req.body.name);
+        const email = text(req.body.email).toLowerCase();
+        const department = text(req.body.department);
+        const { role } = req.body;
+
+        if (!['faculty', 'coordinator'].includes(role)) {
+            return res.status(400).json({ error: 'Please choose faculty or coordinator.' });
+        }
+        if (!name || name.length > 100 || department.length > 100) {
+            return res.status(400).json({ error: 'Please enter a name (at most 100 characters).' });
+        }
+        if (email.length > 200 || !isOneAddress(email)) {
+            return res.status(400).json({ error: 'Please enter a valid email address.' });
+        }
+
+        const password = generatePassword();
+        let user;
+        try {
+            user = await User.create({
+                name, email, department, role, password,
+                college: 'CHARUSAT',
+                mustChangePassword: true,   // they choose their own at the first sign-in
+                verificationStatus: 'approved',
+                paymentStatus: 'completed',
+                verifiedAt: new Date(),
+                verifiedBy: req.user._id,
+            });
+        } catch (error) {
+            if (error.code === 11000) return res.status(409).json({ error: 'That email already has an account.' });
+            throw error;
+        }
+
+        const emailSent = await sendStaffWelcomeEmail(user, password).catch(() => false);
+        console.log(`👤 ${role} account created for ${email} by ${req.user.email} — email sent: ${emailSent}`);
+        // The password is shown on screen only when the email could not deliver it
+        res.status(201).json({ user, emailSent, ...(emailSent ? {} : { password }) });
+    } catch (error) {
+        console.error('Create staff account error:', error);
+        res.status(500).json({ error: 'Could not create the account' });
+    }
+});
+
+// Get single user (faculty, or your own account)
 router.get('/:id', authenticate, async (req, res) => {
     try {
+        if (req.user.role !== 'faculty' && String(req.user._id) !== req.params.id) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
         const user = await User.findById(req.params.id).populate('registeredEvents');
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
@@ -38,7 +91,7 @@ router.get('/:id', authenticate, async (req, res) => {
 });
 
 // Update user (Faculty only)
-router.put('/:id', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+router.put('/:id', authenticate, authorize('faculty'), async (req, res) => {
     try {
         const updates = req.body;
         delete updates.password; // Don't allow password update through this route
@@ -55,7 +108,7 @@ router.put('/:id', authenticate, authorize('faculty', 'coordinator'), async (req
 });
 
 // Delete user (Faculty only)
-router.delete('/:id', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+router.delete('/:id', authenticate, authorize('faculty'), async (req, res) => {
     try {
         const user = await User.findById(req.params.id);
         if (!user) {
@@ -78,10 +131,8 @@ router.delete('/:id', authenticate, authorize('faculty', 'coordinator'), async (
 });
 
 // Reset user password (Faculty only)
-router.post('/:id/reset-password', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+router.post('/:id/reset-password', authenticate, authorize('faculty'), async (req, res) => {
     try {
-        const { generatePassword, sendPasswordResetEmail } = require('../services/emailService');
-
         const user = await User.findById(req.params.id);
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
@@ -123,7 +174,7 @@ router.post('/:id/reset-password', authenticate, authorize('faculty', 'coordinat
 });
 
 // Change user role (Faculty only)
-router.patch('/:id/role', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+router.patch('/:id/role', authenticate, authorize('faculty'), async (req, res) => {
     try {
         const { role } = req.body;
 
@@ -145,7 +196,7 @@ router.patch('/:id/role', authenticate, authorize('faculty', 'coordinator'), asy
 });
 
 // Update password rotation settings for a user (Faculty only)
-router.patch('/:id/password-rotation', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+router.patch('/:id/password-rotation', authenticate, authorize('faculty'), async (req, res) => {
     try {
         const { passwordRotationDays } = req.body;
 

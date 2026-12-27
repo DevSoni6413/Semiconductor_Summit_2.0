@@ -4,7 +4,7 @@ const router = express.Router();
 const User = require('../models/User');
 const { generateToken, authenticate } = require('../middleware/auth');
 const { loginLimiter, forgotLimiters } = require('../middleware/limits');
-const { emailReady, generatePassword, sendPasswordResetEmail } = require('../services/emailService');
+const { emailReady, generatePassword, sendPasswordChangedEmail, sendPasswordResetEmail } = require('../services/emailService');
 
 const RESET_VALID_MINUTES = 30;
 const RESET_RESEND_AFTER_MS = 2 * 60 * 1000;   // one reset email per account every 2 minutes
@@ -137,6 +137,9 @@ router.put('/change-password', authenticate, async (req, res) => {
 
         console.log(`🔑 User changed password: ${user.email}`);
         res.json({ message: 'Password changed successfully' });
+
+        // Security notice, sent in the background: the change is already saved
+        sendPasswordChangedEmail(user).catch((err) => console.error('Password changed email failed:', err.message));
     } catch (error) {
         console.error('Change password error:', error);
         res.status(500).json({ error: 'Server error' });

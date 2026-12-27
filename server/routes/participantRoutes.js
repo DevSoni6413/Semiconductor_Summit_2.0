@@ -265,12 +265,16 @@ router.put('/:id/reject', authenticate, authorize('faculty'), async (req, res) =
     }
 });
 
-// Resend credentials email — generates a new password and sends it (Faculty / Coordinator)
-router.post('/:id/resend-credentials', authenticate, authorize('faculty', 'coordinator'), async (req, res) => {
+// Resend credentials email — generates a new password and sends it (Faculty only)
+router.post('/:id/resend-credentials', authenticate, authorize('faculty'), async (req, res) => {
     try {
         const user = await User.findById(req.params.id);
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (user.role !== 'participant') {
+            return res.status(400).json({ error: 'This works only for participants. Use Reset Password in User Management instead.' });
         }
 
         if (user.verificationStatus !== 'approved') {

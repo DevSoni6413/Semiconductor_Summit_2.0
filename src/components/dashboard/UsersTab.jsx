@@ -1,4 +1,4 @@
-import { UserCog, Key, Trash2 } from 'lucide-react'
+import { UserCog, UserPlus, Key, Trash2 } from 'lucide-react'
 
 const UsersTab = ({
     allUsers,
@@ -6,12 +6,16 @@ const UsersTab = ({
     actionLoading,
     handleResetPassword,
     handleChangeRole,
-    setDeleteConfirmModal
+    setDeleteConfirmModal,
+    onAddStaff
 }) => (
     <section className="dashboard-section">
         <div className="section-header">
             <h2><UserCog size={20} /> User Management</h2>
             <p>Manage all users, reset passwords, and change roles</p>
+            <button className="btn btn-primary" style={{ marginTop: '1rem' }} onClick={onAddStaff}>
+                <UserPlus size={18} /> Add Faculty / Coordinator
+            </button>
         </div>
 
         <div className="users-stats">

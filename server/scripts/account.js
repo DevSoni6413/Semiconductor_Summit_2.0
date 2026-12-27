@@ -94,6 +94,8 @@ const showCredentials = (user, password, what) => {
     console.log('  Give these to the person privately. They must choose a new');
     console.log('  password the first time they sign in.');
     console.log('  This password is shown only once and is not saved anywhere.');
+    console.log('  This tool sends no email. To email a new person their sign-in details,');
+    console.log('  use the faculty dashboard: User Management, Add Faculty / Coordinator.');
     line();
     console.log();
 };

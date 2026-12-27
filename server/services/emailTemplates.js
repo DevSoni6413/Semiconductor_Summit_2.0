@@ -54,6 +54,10 @@ const note = (html) => table(`<tr><td style="padding:14px 18px;border-left:3px s
 const sectionTitle = (label) =>
   `<p style="margin:0 0 12px;font-family:${SANS};font-size:15px;font-weight:700;color:${C.ink};">${label}</p>`;
 
+const bullets = (items) => table(items.map((item) => `<tr>
+  <td width="18" valign="top" style="padding:0 0 9px;font-family:${SANS};font-size:15px;line-height:1.5;color:${C.goldDeep};">&#9632;</td>
+  <td style="padding:0 0 9px;font-family:${SANS};font-size:15px;line-height:1.5;color:${C.body};">${esc(item)}</td></tr>`).join(''), { style: 'margin:0 0 20px;' });
+
 /** One line of the dark pass: a small label with its value under it. */
 const passRow = (label, value, { mono = false, size = 18, color = '#FFFFFF' } = {}) => `<tr><td style="padding:0 0 16px;">
   <p style="margin:0 0 4px;font-family:${SANS};font-size:12px;color:#A6DFC4;">${label}</p>
@@ -151,15 +155,45 @@ const welcome = (user, password) => {
           <td class="half" width="60%" valign="top" style="padding:0 0 22px;">${sectionTitle('Where')}${paragraph(`${SUMMIT.venue}<br><a href="${SUMMIT.travel}" style="color:${C.green};font-weight:600;">How to get here</a>`, 'margin:0;font-size:15px;')}</td>
         </tr>`, { style: `border-top:1px solid ${C.line};padding-top:22px;` })}
         ${events.length ? `${sectionTitle('Your events')}
-          ${table(events.map((e) => `<tr>
-            <td width="18" valign="top" style="padding:0 0 9px;font-family:${SANS};font-size:15px;line-height:1.5;color:${C.goldDeep};">&#9632;</td>
-            <td style="padding:0 0 9px;font-family:${SANS};font-size:15px;line-height:1.5;color:${C.body};">${esc(e)}</td></tr>`).join(''), { style: 'margin:0 0 20px;' })}` : ''}
+          ${bullets(events)}` : ''}
         ${note(`<strong style="color:${C.ink};">Keep your account safe.</strong> Choose your own password after you sign in, and don't share this email.`)}`,
     }),
     text: plain([`You're in, ${firstName(user.name)}!`, '', `Your place at ${SUMMIT.name} is confirmed.`, '',
       id ? `Registration ID: ${id}` : null, `Email: ${user.email}`, `Temporary password: ${password}`, `Sign in: ${SUMMIT.login}`, '',
       ...(events.length ? ['Your events:', ...events.map((e) => `- ${e}`), ''] : []),
       'Choose your own password after you sign in.']),
+  };
+};
+
+/** What a new staff member can do after signing in. */
+const STAFF = {
+  faculty: { title: 'Faculty', can: ['See and export registrations', 'Add participants and staff, and reset passwords', 'Post announcements', 'Manage the photo gallery'] },
+  coordinator: { title: 'Coordinator', can: ['Post announcements', 'Upload photos to the gallery', 'Upload documents'] },
+};
+
+/** A new faculty or coordinator account, made by faculty on the dashboard. */
+const staffWelcome = (user, password) => {
+  const { title, can } = STAFF[user.role];
+  const top = table(`<tr>
+    <td class="half" width="60%" valign="top">${table(passRow('Name', user.name, { size: 19 }))}</td>
+    <td class="half" width="40%" valign="top">${table(passRow('Role', title, { size: 19, color: C.gold }))}</td>
+  </tr>`);
+  return {
+    subject: `Your ${title.toLowerCase()} account for ${SUMMIT.name}`,
+    html: layout({
+      preview: 'Your sign-in details for the summit dashboard are inside.',
+      content: `
+        ${heading(`${title} account`, `Welcome to the team, ${esc(user.name)}`)}
+        ${paragraph(`Your ${title.toLowerCase()} account for <strong style="color:${C.ink};">${SUMMIT.name}</strong> is ready. Sign in with the details below, and then choose your own password.`)}
+        ${pass({ top, email: user.email, password })}
+        ${button(SUMMIT.login, 'Sign in')}
+        ${sectionTitle('What you can do')}
+        ${bullets(can)}
+        ${note(`<strong style="color:${C.ink};">Please keep this email private.</strong> If you didn't expect it, write to us.`)}`,
+    }),
+    text: plain([`Welcome to the team, ${user.name}`, '', `Your ${title.toLowerCase()} account for ${SUMMIT.name} is ready.`, '',
+      `Email: ${user.email}`, `Temporary password: ${password}`, `Sign in: ${SUMMIT.login}`, '',
+      'What you can do:', ...can.map((c) => `- ${c}`), '', 'Choose your own password after you sign in.']),
   };
 };
 
@@ -249,4 +283,4 @@ const contact = ({ name, email, subject, message }) => ({
   text: [`From: ${name} (${email})`, `Subject: ${subject}`, '', message].join('\n'),
 });
 
-module.exports = { SUMMIT, welcome, passwordReset, passwordChanged, rejection, announcement, contact };
+module.exports = { SUMMIT, welcome, staffWelcome, passwordReset, passwordChanged, rejection, announcement, contact };

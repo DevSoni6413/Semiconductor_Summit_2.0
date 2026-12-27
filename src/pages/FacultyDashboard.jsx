@@ -13,6 +13,7 @@ import './Dashboard.css'
 import { facultyPhotoFor } from '../data/facultyPhotos'
 import RegistrationsTab from '../components/dashboard/RegistrationsTab'
 import UsersTab from '../components/dashboard/UsersTab'
+import AddStaffModal from '../components/dashboard/AddStaffModal'
 import GalleryTab from '../components/dashboard/GalleryTab'
 import AnnouncementsTab from '../components/dashboard/AnnouncementsTab'
 
@@ -40,6 +41,8 @@ const FacultyDashboard = () => {
     const [userManagementModal, setUserManagementModal] = useState({ open: false, user: null, action: null })
     const [deleteConfirmModal, setDeleteConfirmModal] = useState({ open: false, user: null })
     const [passwordResetModal, setPasswordResetModal] = useState({ open: false, email: '', password: '', emailSent: false })
+    const [addStaffOpen, setAddStaffOpen] = useState(false)
+    const closeAddStaff = useCallback(() => setAddStaffOpen(false), [])
     const [copied, setCopied] = useState({})   // { fieldKey: true/false }
 
     // Add Participant Modal State
@@ -568,6 +571,7 @@ const FacultyDashboard = () => {
                             handleResetPassword={handleResetPassword}
                             handleChangeRole={handleChangeRole}
                             setDeleteConfirmModal={setDeleteConfirmModal}
+                            onAddStaff={() => setAddStaffOpen(true)}
                         />
                     )}
 
@@ -598,6 +602,10 @@ const FacultyDashboard = () => {
                 </div>
             </main>
 
+
+            {addStaffOpen && (
+                <AddStaffModal onClose={closeAddStaff} onAdded={(added) => setAllUsers(prev => [added, ...prev])} />
+            )}
 
             {/* Delete Confirmation Modal */}
             {deleteConfirmModal.open && (

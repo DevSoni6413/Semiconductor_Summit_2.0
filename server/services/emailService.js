@@ -161,6 +161,10 @@ const deliver = async (what, to, email) => {
 const sendCredentialsEmail = (user, password) =>
   deliver('Welcome', user.email, templates.welcome(user, password));
 
+/** A new faculty or coordinator account, with its first password. */
+const sendStaffWelcomeEmail = (user, password) =>
+  deliver('Staff welcome', user.email, templates.staffWelcome(user, password));
+
 const sendRejectionEmail = (user, reason) =>
   deliver('Rejection', user.email, templates.rejection(user, reason));
 
@@ -188,6 +192,8 @@ const emailReady = () =>
 module.exports = {
   emailReady,
   generatePassword,
+  isOneAddress,
+  sendStaffWelcomeEmail,
   sendCredentialsEmail,
   sendRejectionEmail,
   sendPasswordResetEmail,

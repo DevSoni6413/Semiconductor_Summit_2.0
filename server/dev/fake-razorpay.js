@@ -157,4 +157,4 @@ const startFakeRazorpay = ({ port = 3003, keyId, keySecret }) => {
     }).listen(port, '127.0.0.1');
 };
 
-module.exports = { startFakeRazorpay, SCENARIOS };
+module.exports = { startFakeRazorpay, payment, receiptPdf, SCENARIOS };

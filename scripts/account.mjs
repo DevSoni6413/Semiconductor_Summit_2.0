@@ -7,11 +7,11 @@
  * (only the first time, or when they change), then runs the tool from there.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lockHash, packagesReady } from './packages.mjs';
 
 const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summit-tools', 'server');
@@ -30,18 +30,16 @@ fs.cpSync(SERVER, WORK, {
     filter: (src) => src === SERVER || !SKIP.has(path.basename(src)),
 });
 
-// Install packages only when package-lock.json changed since the last install
-const lock = fs.readFileSync(path.join(WORK, 'package-lock.json'));
-const hash = crypto.createHash('sha1').update(lock).digest('hex');
+// Install packages only when package-lock.json changed or a package is missing
 const stamp = path.join(WORK, 'node_modules', '.account-tool-lock-hash');
-if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== hash) {
+if (!packagesReady(WORK, stamp, { dev: false })) {
     log('Installing packages (only the first time, about a minute)…');
     const result = spawnSync('npm', ['ci', '--omit=dev', '--no-audit', '--no-fund'], { cwd: WORK, stdio: 'inherit', shell: true });
     if (result.status !== 0) {
         console.error('Installing packages failed. Check the internet connection and try again.');
         process.exit(1);
     }
-    fs.writeFileSync(stamp, hash);
+    fs.writeFileSync(stamp, lockHash(WORK));
 }
 
 const child = spawn(process.execPath, ['scripts/account.js'], { cwd: WORK, stdio: 'inherit' });

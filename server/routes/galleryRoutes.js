@@ -148,12 +148,20 @@ router.post('/', authenticate, authorize('coordinator', 'faculty'), uploadGaller
 // Update gallery image (Coordinator/Faculty only)
 router.put('/:id', authenticate, authorize('coordinator', 'faculty'), async (req, res) => {
     try {
-        const image = await Gallery.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        // Only the details can be edited, never the stored file or who uploaded it
+        const updates = {};
+        for (const field of ['title', 'description', 'category', 'tags', 'isFeatured', 'displayOrder']) {
+            if (req.body[field] !== undefined) updates[field] = req.body[field];
+        }
+        const image = await Gallery.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
         if (!image) {
             return res.status(404).json({ error: 'Image not found' });
         }
         res.json(image);
     } catch (error) {
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ error: Object.values(error.errors)[0].message });
+        }
         console.error('Update gallery error:', error);
         res.status(500).json({ error: 'Server error' });
     }

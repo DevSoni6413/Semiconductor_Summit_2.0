@@ -1,12 +1,20 @@
-import { Image, ImagePlus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Image, ImagePlus, Pencil, Trash2 } from 'lucide-react'
+import GalleryImageModal from './GalleryImageModal'
 
 const GalleryTab = ({
     galleryImages,
     loading,
     actionLoading,
     setGalleryUploadModal,
-    handleDeleteGalleryImage
-}) => (
+    handleDeleteGalleryImage,
+    onImageSaved
+}) => {
+    const [open, setOpen] = useState(null)   // { id, editing } of the photo being viewed
+    const index = open ? galleryImages.findIndex(img => img._id === open.id) : -1
+    const show = (i) => setOpen({ id: galleryImages[i]._id, editing: false })
+
+    return (
     <section className="dashboard-section">
         <div className="section-header">
             <h2><Image size={20} /> Gallery Management</h2>
@@ -36,14 +44,27 @@ const GalleryTab = ({
             ) : (
                 galleryImages.map(img => (
                     <div key={img._id} className="gallery-card">
-                        <div className="gallery-image">
-                            <img src={img.thumbnailUrl || img.url} alt={img.title} />
-                        </div>
+                        <button
+                            type="button"
+                            className="gallery-image gallery-image-open"
+                            onClick={() => setOpen({ id: img._id, editing: false })}
+                            aria-label={`View ${img.title}`}
+                        >
+                            <img src={img.thumbnailUrl || img.url} alt="" />
+                        </button>
                         <div className="gallery-info">
                             <h4>{img.title}</h4>
                             <span className="badge badge-info">{img.category}</span>
                         </div>
                         <div className="gallery-actions">
+                            <button
+                                className="btn-icon btn-warning"
+                                onClick={() => setOpen({ id: img._id, editing: true })}
+                                title="Edit Details"
+                                aria-label={`Edit ${img.title}`}
+                            >
+                                <Pencil size={16} />
+                            </button>
                             <button
                                 className="btn-icon btn-danger"
                                 onClick={() => handleDeleteGalleryImage(img._id)}
@@ -57,7 +78,19 @@ const GalleryTab = ({
                 ))
             )}
         </div>
+
+        {index >= 0 && (
+            <GalleryImageModal
+                image={galleryImages[index]}
+                startEditing={open.editing}
+                onClose={() => setOpen(null)}
+                onSaved={onImageSaved}
+                onPrevious={index > 0 ? () => show(index - 1) : undefined}
+                onNext={index < galleryImages.length - 1 ? () => show(index + 1) : undefined}
+            />
+        )}
     </section>
-)
+    )
+}
 
 export default GalleryTab

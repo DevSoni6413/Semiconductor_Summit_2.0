@@ -12,6 +12,7 @@
  * Every new or reset password is random and must be changed at first sign-in.
  */
 const crypto = require('crypto');
+const dns = require('dns');
 const readline = require('readline');
 const mongoose = require('mongoose');
 const User = require('../models/User');
@@ -190,6 +191,24 @@ const listStaff = async () => {
     console.log(`\n  Participants: ${participants}\n`);
 };
 
+/**
+ * Connects to the database. On some networks Node on Windows can't find the DNS
+ * server ("querySrv ECONNREFUSED"); then look the address up with public DNS instead.
+ */
+const connect = async (uri) => {
+    const options = { serverSelectionTimeoutMS: 15000 };
+    try {
+        await mongoose.connect(uri, options);
+    } catch (err) {
+        if (!/query(Srv|Txt)/.test(err.message)) throw err;
+        console.log('This network could not look up the database address. Trying public DNS ...');
+        await mongoose.disconnect().catch(() => {});
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        dns.promises.setServers(['8.8.8.8', '1.1.1.1']);
+        await mongoose.connect(uri, options);
+    }
+};
+
 // ── Main ─────────────────────────────────────────────────────────────────
 const main = async () => {
     console.log('\nSemiconductor Summit: account tool\n');
@@ -213,7 +232,7 @@ const main = async () => {
 
     console.log(`\nConnecting to database "${target.dbName}" on ${target.host} ...`);
     try {
-        await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+        await connect(uri);
     } catch (err) {
         const reason = /auth/i.test(err.message)
             ? 'the username or password in the connection string is wrong.'

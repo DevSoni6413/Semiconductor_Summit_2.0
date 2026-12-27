@@ -13,12 +13,12 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import net from 'node:net';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openInBrowser } from './open-url.mjs';
+import { lockHash, packagesReady } from './packages.mjs';
 
 const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summit-test-env');
@@ -65,19 +65,17 @@ const allowLocalServer = () => {
     fs.writeFileSync(file, html.replace('connect-src', 'connect-src http://localhost:3001 http://localhost:3002'));
 };
 
-/** npm ci in dir, only when its package-lock.json changed since the last install. */
+/** npm ci in dir, only when its package-lock.json changed or a package is missing. */
 const ensureInstalled = (dir, label) => {
-    const lock = fs.readFileSync(path.join(dir, 'package-lock.json'));
-    const hash = crypto.createHash('sha1').update(lock).digest('hex');
     const stamp = path.join(dir, 'node_modules', '.test-env-lock-hash');
-    if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === hash) return;
+    if (packagesReady(dir, stamp)) return;
     log(`Installing ${label} packages (only the first time, a few minutes)…`);
     const result = spawnSync('npm', ['ci', '--no-audit', '--no-fund'], { cwd: dir, stdio: 'inherit', shell: true });
     if (result.status !== 0) {
         console.error(`npm ci failed for the ${label}.`);
         process.exit(1);
     }
-    fs.writeFileSync(stamp, hash);
+    fs.writeFileSync(stamp, lockHash(dir));
 };
 
 /** Mirror edits in the project into the working copy while running. */

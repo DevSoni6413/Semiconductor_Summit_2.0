@@ -579,6 +579,7 @@ const FacultyDashboard = () => {
                             actionLoading={actionLoading}
                             setGalleryUploadModal={setGalleryUploadModal}
                             handleDeleteGalleryImage={handleDeleteGalleryImage}
+                            onImageSaved={(saved) => setGalleryImages(prev => prev.map(img => (img._id === saved._id ? { ...img, ...saved } : img)))}
                         />
                     )}
 

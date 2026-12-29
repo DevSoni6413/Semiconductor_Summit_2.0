@@ -28,6 +28,10 @@ Stop it with **Ctrl+C** in the same terminal. That also deletes the test databas
 start begins with the same clean data: anything you registered or changed is gone, and only
 the test accounts below exist again.
 
+If it was cut off instead (the PC shut down, for example), the test database stays on this
+computer until the next `npm run test-env`, which deletes it before starting. The saved
+emails (in `%LOCALAPPDATA%\semicon-summit-test-emails`) aren't deleted.
+
 **To keep your test data between restarts** (accounts you registered, announcements you
 posted), start it with this instead:
 

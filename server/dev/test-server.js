@@ -56,14 +56,32 @@ const startLoginHelper = (users) => {
     }).listen(HELPER_PORT, '127.0.0.1');
 };
 
+let mongo;
+let stopping = false;
+/** Closes the database. scripts/test-env.mjs then deletes its folder, unless it's being kept. */
+const stop = async () => {
+    if (stopping) return;
+    stopping = true;
+    await require('mongoose').connection.close().catch(() => {});
+    if (mongo) await mongo.stop({ doCleanup: !process.env.TEST_DB_DIR }).catch(() => {});
+    process.exit(0);
+};
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+process.on('SIGHUP', stop);
+process.on('message', (msg) => { if (msg === 'stop') stop(); }); // from scripts/test-env.mjs
+process.on('disconnect', stop); // scripts/test-env.mjs was closed
+process.stdout.on('error', () => {}); // its output went with it
+
 const start = async () => {
     console.log('⏳ Starting the temporary test database (first run downloads MongoDB once, ~1 min)…');
     // Fresh, empty database each start, unless started with --keep
     // (npm run test-env -- --keep), which reuses the database from last time.
-    const keepDir = process.env.TEST_DB_DIR;
-    if (keepDir) require('fs').mkdirSync(keepDir, { recursive: true });
-    const mongo = await MongoMemoryServer.create(keepDir
-        ? { instance: { dbPath: keepDir, storageEngine: 'wiredTiger' } }
+    const dbDir = process.env.TEST_DB_DIR;
+    const keepDir = process.env.TEST_DB_KEEP ? dbDir : null;
+    if (dbDir) require('fs').mkdirSync(dbDir, { recursive: true });
+    mongo = await MongoMemoryServer.create(dbDir
+        ? { instance: { dbPath: dbDir, storageEngine: 'wiredTiger' } }
         : undefined);
     if (keepDir) console.log(`💾 Keeping test data between restarts (${keepDir})`);
 
@@ -141,12 +159,6 @@ const start = async () => {
     }
     console.log('');
 
-    const stop = async () => {
-        await mongoose.connection.close().catch(() => {});
-        await mongo.stop({ doCleanup: !keepDir }).catch(() => {});
-        process.exit(0);
-    };
-    process.on('SIGTERM', stop);
 };
 
 start().catch((err) => {

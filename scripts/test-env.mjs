@@ -31,6 +31,21 @@ const OUTBOX = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summi
 const KEEP_DB = process.argv.includes('--keep')
     ? path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summit-test-db')
     : null;
+// Otherwise a new database each time, always in this one folder: deleted on stop, and
+// again on the next start in case the last run was cut off (window closed, PC shut down)
+const FRESH_DB = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'semicon-summit-test-fresh-db');
+const deleteFreshDb = async () => {
+    // The database can take a moment to close, and its files can't be deleted until then
+    for (let tries = 0; ; tries++) {
+        try {
+            fs.rmSync(FRESH_DB, { recursive: true, force: true });
+            return;
+        } catch (err) {
+            if (tries >= 40) throw err;
+            await new Promise((r) => setTimeout(r, 250));
+        }
+    }
+};
 
 const log = (msg) => console.log(`\x1b[33m[test-env]\x1b[0m ${msg}`);
 
@@ -151,11 +166,12 @@ allowLocalServer();
 ensureInstalled(WORK, 'site');
 ensureInstalled(path.join(WORK, 'server'), 'server');
 fs.mkdirSync(OUTBOX, { recursive: true });
+await deleteFreshDb();
 
 const server = spawn(process.execPath, ['dev/test-server.js'], {
     cwd: path.join(WORK, 'server'),
-    stdio: ['inherit', 'pipe', 'inherit'],
-    env: { ...process.env, EMAIL_OUTBOX_DIR: OUTBOX, ...(KEEP_DB ? { TEST_DB_DIR: KEEP_DB } : {}) },
+    stdio: ['inherit', 'pipe', 'inherit', 'ipc'], // ipc: to ask it to stop (see stopAll)
+    env: { ...process.env, EMAIL_OUTBOX_DIR: OUTBOX, TEST_DB_DIR: KEEP_DB || FRESH_DB, TEST_DB_KEEP: KEEP_DB ? 'true' : '' },
 });
 
 // Show the server's output, and open the website once everything is ready
@@ -188,12 +204,25 @@ let stopping = false;
 const stopAll = (code = 0) => {
     if (stopping) return;
     stopping = true;
-    log('Stopping the test environment (the test database is deleted).');
-    server.kill();
+    log(`Stopping the test environment (the test database is ${KEEP_DB ? 'kept' : 'deleted'}).`);
     site.kill();
-    setTimeout(() => process.exit(code), 500);
+    const finish = async () => {
+        try {
+            await deleteFreshDb();
+        } catch {
+            log('The test database is still in use. The next start deletes it.');
+        }
+        process.exit(code);
+    };
+    if (server.exitCode !== null || server.signalCode !== null) return finish();
+    // On Windows kill() ends the server at once, before it can close the database and
+    // delete it. So ask it to stop, and only force it if that takes too long.
+    server.once('exit', finish);
+    if (server.connected) server.send('stop', () => {});
+    setTimeout(() => server.kill(), 8000);
 };
 process.on('SIGINT', () => stopAll(0));
 process.on('SIGTERM', () => stopAll(0));
+process.on('SIGHUP', () => stopAll(0)); // the terminal window was closed
 server.on('exit', (code) => { if (!stopping) { log('The test server stopped.'); stopAll(code ?? 1); } });
 site.on('exit', (code) => { if (!stopping) { log('The site stopped.'); stopAll(code ?? 1); } });
